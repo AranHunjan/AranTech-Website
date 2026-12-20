@@ -1,9 +1,9 @@
 ---
 import { process } from '../data/studio';
 ---
-<ol class="proc" role="list">
+<ol class="proc" role="list" data-draw>
   {process.map((p, i) => (
-    <li data-reveal style={`--d:${i * 80}ms`}>
+    <li style={`--n:${i}`}>
       <span class="node" aria-hidden="true"></span>
       <span class="when mono">{p.when}</span>
       <h3>{p.title}</h3>
@@ -62,7 +62,47 @@ import { process } from '../data/studio';
     color: var(--ink-3);
     font-size: 0.96rem;
   }
+  /* the line is drawn through the steps, and each step lights as it's reached */
+  :global(.js) .proc::before {
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 1.6s linear;
+  }
+  :global(.js) .proc:global(.is-drawn)::before {
+    transform: none;
+  }
+  :global(.js) .proc:global(.is-drawn) li:not(:first-child) .node {
+    /* each node sits about a quarter of the way further along the line */
+    animation: node-hit 0.9s ease-out calc(var(--n) * 0.4s) both;
+  }
+  @keyframes node-hit {
+    0%,
+    100% {
+      background: var(--paper);
+      box-shadow: inset 0 0 0 1.5px var(--ink);
+    }
+    30% {
+      background: var(--signal);
+      box-shadow:
+        inset 0 0 0 1.5px var(--signal),
+        0 0 0 6px rgb(232 72 28 / 0.18);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .proc::before {
+      transform: none;
+      transition: none;
+    }
+    :global(.js) .proc:global(.is-drawn) li .node {
+      animation: none;
+    }
+  }
+
   @media (max-width: 900px) {
+    :global(.js) .proc::before {
+      transform: scaleY(0);
+      transform-origin: center top;
+    }
     .proc {
       grid-template-columns: 1fr;
       gap: 36px;

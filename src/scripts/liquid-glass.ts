@@ -173,23 +173,27 @@ export function initSheen() {
   );
 }
 
-/** Fades sections in once as they enter the viewport. */
-export function initReveal() {
-  const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
-  if (!('IntersectionObserver' in window)) {
-    els.forEach((el) => el.classList.add('is-in'));
+/**
+ * Draws section rules and list hairlines as they scroll into view.
+ * Content itself is never hidden; only lines are drawn.
+ */
+export function initDraw() {
+  const els = document.querySelectorAll<HTMLElement>('.label:not(.no-rule), [data-draw], [data-draw-rows]');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) {
+    els.forEach((el) => el.classList.add('is-drawn'));
     return;
   }
   const io = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          entry.target.classList.add('is-in');
+          entry.target.classList.add('is-drawn');
           io.unobserve(entry.target);
         }
       });
     },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+    { rootMargin: '0px 0px -10% 0px', threshold: 0 },
   );
   els.forEach((el) => io.observe(el));
 }

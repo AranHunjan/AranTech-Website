@@ -11,7 +11,7 @@ export const SITE = {
   email: 'hello@arantech.example', // TODO: your real inbox
   title: 'AranTech: Software That Does the Busywork for Small Businesses',
   description:
-    'AranTech builds simple software for small businesses: automation for repetitive tasks, customer tracking (CRM), business systems (ERP), websites and AI video. Explained in plain English.',
+    'AranTech builds simple software for small businesses: automation for repetitive tasks, customer tracking (CRM), business systems (ERP), websites and AI video.',
   locale: 'en_CA',
   social: {
     linkedin: '',

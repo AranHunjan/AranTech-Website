@@ -31,10 +31,10 @@ const items = [
 ];
 ---
 <ul class="sym" role="list">
-  {items.map((it, i) => {
+  {items.map((it) => {
     const g = guideBySlug(it.guide)!;
     return (
-      <li data-reveal style={`--d:${(i % 3) * 60}ms`}>
+      <li>
         <a href={`/guides/${g.slug}/`} class="card">
           <span class="q mono" aria-hidden="true">“</span>
           <p class="says">{it.says}</p>
@@ -48,7 +48,7 @@ const items = [
       </li>
     );
   })}
-  <li data-reveal style="--d:120ms">
+  <li>
     <a href="/start/" class="card card-dark">
       <span class="q mono" aria-hidden="true">?</span>
       <p class="says">I don’t know what I need. I just know it’s too much.</p>

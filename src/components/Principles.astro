@@ -3,7 +3,7 @@ import { principles } from '../data/studio';
 ---
 <ol class="princ" role="list">
   {principles.map((p, i) => (
-    <li data-reveal style={`--d:${i * 70}ms`}>
+    <li>
       <span class="n mono">0{i + 1}</span>
       <h3>{p.title}</h3>
       <p>{p.body}</p>

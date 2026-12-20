@@ -46,11 +46,11 @@ const aiUse = [
 
   <section class="container intro">
     <div class="intro-grid">
-      <p class="big" data-reveal>
+      <p class="big">
         Most small businesses don’t need a big tech project. They need orders entered without being typed twice,
         follow-ups sent on time, and month-end numbers that agree.
       </p>
-      <div class="prose" data-reveal style="--d:100ms">
+      <div class="prose">
         <p>
           AranTech builds that kind of software: tools that sit quietly in the background and take repetitive work off
           people’s desks. We cover <a href="/services/ai-process-automation/">repetitive tasks</a>, <a href="/services/crm-development/">customer tracking</a>, <a href="/services/erp-development/">stock and orders</a>, <a href="/services/ai-websites/">websites</a> and <a href="/services/ai-video-generation/">video</a>,
@@ -58,7 +58,7 @@ const aiUse = [
         </p>
         <p>
           We’re deliberately small. You talk to the people who build your system, not an account manager passing on
-          messages. And you don’t need to speak tech: we explain everything in plain English. Work starts with a small
+          messages. You bring the knowledge of your business, we bring the technical side, and we always explain what we’re building and why. Work starts with a small
           first project, so you can judge us on working software rather than a proposal.
         </p>
       </div>
@@ -75,8 +75,8 @@ const aiUse = [
       </p>
     </div>
     <dl class="ai-grid">
-      {aiUse.map((a, i) => (
-        <div data-reveal style={`--d:${i * 60}ms`}>
+      {aiUse.map((a) => (
+        <div>
           <dt>{a.k}</dt>
           <dd>{a.v}</dd>
         </div>

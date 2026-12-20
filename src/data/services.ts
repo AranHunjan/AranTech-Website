@@ -11,7 +11,7 @@ export type Service = {
   plain: string;
   /** Very short label for chips and forms */
   chip: string;
-  /** The plain-English guide that explains this service */
+  /** The explainer page for this service */
   guide: string;
   /** Page headline */
   headline: string;
@@ -88,7 +88,7 @@ export const services: Service[] = [
       },
       {
         title: 'Hand you the controls',
-        body: 'You get a simple log of everything it did, alerts when something needs a person, and instructions in plain English.',
+        body: 'You get a simple log of everything it did, alerts when something needs a person, and clear instructions your team can follow.',
       },
     ],
     tools: ['QuickBooks Online', 'Xero', 'Shopify', 'Square', 'Google Workspace', 'Microsoft 365', 'Gmail and Outlook', 'Zapier', 'Make', 'n8n', 'Claude', 'GPT', 'Python'],

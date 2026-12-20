@@ -12,7 +12,7 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'Start here: plain-English guides',
+    name: 'Start here: explainers',
     url: `${site}/start/`,
     hasPart: guides.map((g) => ({ '@type': 'Article', headline: g.question, url: `${site}/guides/${g.slug}/` })),
   },
@@ -28,13 +28,13 @@ const jsonLd = [
 ---
 <Base
   title="Not Sure What You Need? Start Here"
-  description="Plain-English guides for small-business owners: automation, CRMs, ERPs, websites and AI video, explained without jargon so you can tell what you need."
+  description="Short explainers for small-business owners on automation, CRMs, ERPs, websites and AI video, and how to tell which one fits your business."
   jsonLd={jsonLd}
 >
   <PageHero
     label="Start here"
     title="Not sure what you need? That’s normal."
-    lede="You don’t need to know any tech terms. Tap anything that sounds like your week, and we’ll point you to a two-minute read."
+    lede="Every business is different. Tap anything that sounds like your week, and we’ll point you to the explainer that fits."
     crumbs={[{ label: 'Home', href: '/' }, { label: 'Start here' }]}
   />
 

@@ -3,9 +3,9 @@ import type { QA } from '../data/services';
 interface Props { items: QA[] }
 const { items } = Astro.props;
 ---
-<div class="faq">
-  {items.map((item) => (
-    <details>
+<div class="faq" data-draw-rows>
+  {items.map((item, i) => (
+    <details style={`--n:${i}`}>
       <summary>
         <span>{item.q}</span>
         <span class="pm" aria-hidden="true"></span>

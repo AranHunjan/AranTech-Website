@@ -1,6 +1,6 @@
 /**
- * Plain-English guides for people who don't know the jargon yet.
- * Each guide is short on purpose: a heading and a few lines per chunk.
+ * Short explainers, one per service.
+ * Each one is short on purpose: a heading and a few lines per chunk.
  */
 export type Guide = {
   slug: string;
@@ -55,9 +55,9 @@ export const guides: Guide[] = [
     ],
     effort:
       'Most first automations take a few weeks to build. Your part is showing us how the task is done today and checking the results.',
-    seoTitle: 'What Is Business Automation? A Plain-English Guide',
+    seoTitle: 'What Is Business Automation? Explained for Small Businesses',
     seoDescription:
-      'Business automation explained without jargon: what it is, signs you need it, when you don’t, and what it looks like day to day for a small business.',
+      'What business automation is, signs you need it, when you don’t, and what it looks like day to day for a small business.',
   },
   {
     slug: 'what-is-a-crm',
@@ -91,7 +91,7 @@ export const guides: Guide[] = [
       'Setting up a ready-made CRM like HubSpot or Zoho usually takes a couple of weeks, including moving your existing contacts. A custom one takes longer.',
     seoTitle: 'What Is a CRM, and Does My Small Business Need One?',
     seoDescription:
-      'A CRM explained in plain English: what it does, signs you need one, when a spreadsheet is still fine, and what changes day to day.',
+      'What a CRM does, signs you need one, when a spreadsheet is still fine, and what changes day to day for a small business.',
   },
   {
     slug: 'what-is-an-erp',
@@ -125,7 +125,7 @@ export const guides: Guide[] = [
       'We set it up one piece at a time, usually starting with stock, so the business keeps running. Your bookkeeper can keep using QuickBooks or Xero.',
     seoTitle: 'What Is an ERP System? Explained for Small Businesses',
     seoDescription:
-      'ERP explained in plain English: what it is, signs you’ve outgrown spreadsheets, when you don’t need one yet, and how it’s set up without stopping the business.',
+      'What an ERP system is, signs you’ve outgrown spreadsheets, when you don’t need one yet, and how it’s set up without stopping the business.',
   },
   {
     slug: 'do-i-need-a-new-website',
@@ -163,7 +163,7 @@ export const guides: Guide[] = [
     ],
     effort:
       'Most small-business sites take three to five weeks. Your part is telling us about your customers and reviewing pages as we build them.',
-    seoTitle: 'Do I Need a New Website? A Plain-English Checklist',
+    seoTitle: 'Do I Need a New Website? A Checklist for Small Businesses',
     seoDescription:
       'How to tell whether your small-business website needs a rebuild or just a tune-up, explained without jargon.',
   },
@@ -199,7 +199,7 @@ export const guides: Guide[] = [
       'Once the style is agreed, new videos can be made in days instead of weeks. Your part is approving the script and the first cut.',
     seoTitle: 'What Is AI Video, and Is It Any Good for a Small Business?',
     seoDescription:
-      'AI video explained in plain English: what it can and can’t do, when it’s a good fit, and what the process looks like.',
+      'What AI video can and can’t do, when it’s a good fit for a small business, and what the process looks like.',
   },
 ];
 

@@ -6,11 +6,11 @@ interface Props { headingLevel?: 'h2' | 'h3' }
 const { headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
 ---
-<ol class="svc-index" role="list">
+<ol class="svc-index" role="list" data-draw-rows>
   {services.map((s, i) => {
     const g = guideBySlug(s.guide);
     return (
-      <li data-reveal style={`--d:${i * 50}ms`}>
+      <li style={`--n:${i}`}>
         <article class="row">
           <span class="ix mono">{s.index}</span>
           <div class="main">
@@ -20,7 +20,7 @@ const H = headingLevel;
           <p class="outcome">{s.outcome}</p>
           <div class="links">
             <a class="more" href={`/services/${s.slug}/`}>How it works <Icon name="arrow" /></a>
-            {g && <a class="guide" href={`/guides/${g.slug}/`}>New to this? {g.question}</a>}
+            {g && <a class="guide" href={`/guides/${g.slug}/`}>Explainer: {g.question}</a>}
           </div>
         </article>
       </li>

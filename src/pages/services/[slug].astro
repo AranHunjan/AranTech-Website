@@ -72,7 +72,7 @@ const jsonLd = [
       <p class="lede">{service.intro}</p>
       {guide && (
         <a class="guide-link" href={`/guides/${guide.slug}/`}>
-          <span class="mono">New to this?</span> Read “{guide.question}” <span class="mono">2 min</span>
+          <span class="mono">Explainer</span> {guide.question} <span class="mono">2 min</span>
         </a>
       )}
       <div class="actions">
@@ -80,7 +80,7 @@ const jsonLd = [
         <a class="btn btn-ghost" href="#what-we-build">What we build</a>
       </div>
     </div>
-    <div class="svc-hero-visual" data-reveal>
+    <div class="svc-hero-visual">
       <ConceptVisual type={service.visual} size="lg" />
     </div>
   </header>
@@ -92,7 +92,7 @@ const jsonLd = [
     </div>
     <ul class="signs" role="list">
       {service.signs.map((s, i) => (
-        <li data-reveal style={`--d:${i * 60}ms`}>
+        <li>
           <span class="mono">{String(i + 1).padStart(2, '0')}</span>
           <p>{s}</p>
         </li>
@@ -108,7 +108,7 @@ const jsonLd = [
     </div>
     <div class="deliv">
       {service.deliverables.map((d, i) => (
-        <article data-reveal style={`--d:${(i % 2) * 80}ms`}>
+        <article>
           <span class="mono">{service.index}.{i + 1}</span>
           <h3>{d.title}</h3>
           <p>{d.body}</p>
@@ -124,7 +124,7 @@ const jsonLd = [
     </div>
     <ol class="steps" role="list">
       {service.steps.map((s, i) => (
-        <li data-reveal style={`--d:${i * 80}ms`}>
+        <li>
           <span class="step-n">{i + 1}</span>
           <h3>{s.title}</h3>
           <p>{s.body}</p>
@@ -148,7 +148,7 @@ const jsonLd = [
           <p class="muted">{example.problem}</p>
           <a class="arrow-link" href={`/examples/#${example.slug}`}>How we’d build it <Icon name="arrow-up-right" /></a>
         </div>
-        <div class="ex-card-wrap" data-reveal>
+        <div class="ex-card-wrap">
           <div class="ex-card glass glass-dark">
             <p class="mono ex-card-k">What we’d build</p>
             <ol role="list">{example.build.map((b) => <li>{b}</li>)}</ol>

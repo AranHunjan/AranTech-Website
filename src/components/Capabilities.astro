@@ -2,8 +2,8 @@
 import { capabilities } from '../data/services';
 ---
 <div class="caps" role="list">
-  {capabilities.map((c, i) => (
-    <div class="cap" role="listitem" data-reveal style={`--d:${(i % 4) * 50}ms`}>
+  {capabilities.map((c) => (
+    <div class="cap" role="listitem">
       <span class="code mono">{c.code}</span>
       <h3>{c.title}</h3>
       <p>{c.body}</p>

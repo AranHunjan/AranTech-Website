@@ -75,8 +75,8 @@ const extra = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     </main>
     <Footer />
     <script>
-      import { initLiquidGlass, initSheen, initReveal } from '../scripts/liquid-glass';
-      initReveal();
+      import { initLiquidGlass, initSheen, initDraw } from '../scripts/liquid-glass';
+      initDraw();
       initSheen();
       const start = () => initLiquidGlass();
       if (document.fonts?.ready) document.fonts.ready.then(start);

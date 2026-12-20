@@ -9,7 +9,7 @@ export const process: (Step & { when: string })[] = [
   {
     when: 'Week 1',
     title: 'We see how you work',
-    body: 'We look at how things really get done today: the emails, the spreadsheets, the workarounds. Then we write it up in plain English.',
+    body: 'We look at how things really get done today: the emails, the spreadsheets, the workarounds. Then we send you a short write-up of what we found.',
   },
   {
     when: 'Weeks 2–6',
@@ -44,8 +44,8 @@ export const principles: { title: string; body: string }[] = [
 
 export const homeFaqs: QA[] = [
   {
-    q: 'I’m not technical. Is that a problem?',
-    a: 'Not at all. Most business owners aren’t, and you don’t need to be. We explain everything in plain English, show you working software early, and train your team on it.',
+    q: 'Do I need to be technical?',
+    a: 'No. You know your business, and that’s the part we can’t do without. We take care of the technical side, show you working software early, and train your team on it.',
   },
   {
     q: 'How much does it cost?',

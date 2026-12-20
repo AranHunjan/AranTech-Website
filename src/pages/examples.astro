@@ -40,7 +40,7 @@ const jsonLd = {
   <div class="container list">
     {examples.map((ex, i) => (
       <article class:list={['ex', { flip: i % 2 === 1 }]} id={ex.slug} aria-labelledby={`${ex.slug}-title`}>
-        <div class="ex-visual" data-reveal>
+        <div class="ex-visual">
           <ConceptVisual type={ex.visual} size="lg" />
         </div>
         <div class="ex-text">
