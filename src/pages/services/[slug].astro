@@ -152,7 +152,7 @@ const jsonLd = [
           <div class="ex-card glass glass-dark">
             <p class="mono ex-card-k">What we’d build</p>
             <ol role="list">{example.build.map((b) => <li>{b}</li>)}</ol>
-            <ul class="chips" role="list">{example.stack.map((t) => <li class="chip">{t}</li>)}</ul>
+            <ul class="chips" role="list">{(example.stack ?? []).map((t) => <li class="chip">{t}</li>)}</ul>
           </div>
         </div>
       </div>

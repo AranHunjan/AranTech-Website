@@ -6,13 +6,15 @@
 import Schematic from './Schematic.astro';
 
 interface Props {
-  type: 'flow' | 'pipeline' | 'stock' | 'chat' | 'frames';
+  type: 'flow' | 'pipeline' | 'stock' | 'chat' | 'frames' | 'site';
   class?: string;
   size?: 'md' | 'lg';
+  /** For type="site": a title card for real client work, never a mock screenshot */
+  site?: { name: string; url: string; tags: string[] };
 }
-const { type, class: className = '', size = 'md' } = Astro.props;
+const { type, class: className = '', size = 'md', site } = Astro.props;
 
-const seeds = { flow: 3, pipeline: 8, stock: 13, chat: 21, frames: 34 } as const;
+const seeds = { flow: 3, pipeline: 8, stock: 13, chat: 21, frames: 34, site: 55 } as const;
 
 const kanban = [
   { col: 'New', items: [['Sarah L.', 'Web'], ['Tom B.', 'Google'], ['Chloé R.', 'Phone']] },
@@ -86,6 +88,20 @@ const stock = [
       <p class="msg me">Is Alex working on Saturday?</p>
       <p class="msg bot">Yes, 9 am to 1 pm. Want me to book you in? 10:00 and 10:30 are open.</p>
       <div class="slots"><span>10:00</span><span>10:30</span><span>Talk to the front desk</span></div>
+    </div>
+  )}
+
+  {type === 'site' && site && (
+    <div class="site glass">
+      <div class="site-bar">
+        <span class="site-dots"><i></i><i></i><i></i></span>
+        <span class="site-url mono"><i class="live"></i>{site.url.replace(/^https?:\/\//, '')}</span>
+      </div>
+      <div class="site-body">
+        <span class="site-k mono">Live · built by AranTech</span>
+        <span class="site-name">{site.name}</span>
+        <span class="site-tags">{site.tags.map((t) => <span>{t}</span>)}</span>
+      </div>
     </div>
   )}
 
@@ -469,6 +485,74 @@ const stock = [
   }
   .frame.wide .scrub i {
     width: 18%;
+  }
+
+  /* client title card */
+  .site {
+    --g-radius: 18px;
+    width: min(100%, 420px);
+    overflow: hidden;
+  }
+  .site-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgb(13 14 16 / 0.08);
+  }
+  .site-dots {
+    display: inline-flex;
+    gap: 5px;
+  }
+  .site-dots i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgb(13 14 16 / 0.18);
+  }
+  .site-url {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex: 1;
+    padding: 5px 10px;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.7);
+    font-size: 0.72rem;
+    color: var(--ink-2);
+  }
+  .live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #16a34a;
+  }
+  .site-body {
+    display: grid;
+    gap: 10px;
+    padding: 22px 18px 20px;
+  }
+  .site-k {
+    font-size: 0.68rem;
+    color: var(--signal-ink);
+  }
+  .site-name {
+    font-size: 1.9em;
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .site-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .site-tags span {
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.7rem;
   }
 
   @media (max-width: 520px) {

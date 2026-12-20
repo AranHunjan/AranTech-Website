@@ -3,91 +3,158 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import ConceptVisual from '../components/ConceptVisual.astro';
 import CTA from '../components/CTA.astro';
-import { examples } from '../data/examples';
+import Icon from '../components/Icon.astro';
+import { clientWork, concepts, type Example } from '../data/examples';
 import { serviceBySlug } from '../data/services';
 import { SITE } from '../config';
 
 const site = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
-    { '@type': 'ListItem', position: 2, name: 'Worked examples', item: `${site}/examples/` },
-  ],
-};
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+      { '@type': 'ListItem', position: 2, name: 'Work', item: `${site}/examples/` },
+    ],
+  },
+  ...clientWork.map((ex) => ({
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: ex.title,
+    description: ex.summary,
+    url: ex.url,
+    creator: { '@id': `${site}/#organization` },
+  })),
+];
+
+const tags = (ex: Example) => ex.services.map((s) => serviceBySlug(s)?.chip).filter(Boolean) as string[];
 ---
 <Base
-  title="Worked Examples: Automation, CRM, ERP, Web & Video Concepts"
-  description="Concept builds showing how AranTech approaches order automation, admissions CRMs, manufacturing ERP, clinic websites and catalogue-scale AI video."
+  title="Our Work: Client Projects and Worked Examples"
+  description="Software AranTech has built for small businesses, including online ordering and an order dashboard for a bakery, plus worked examples of automation, CRM, ERP, websites and AI video."
   jsonLd={jsonLd}
 >
   <PageHero
-    label="Worked examples"
-    title="How we’d solve it, shown end to end."
-    crumbs={[{ label: 'Home', href: '/' }, { label: 'Worked examples' }]}
-  >
+    label="Our work"
+    title="What we’ve built, and how we’d build yours."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Our work' }]}
+  />
+
+  {clientWork.length > 0 && (
+    <section class="container group" aria-labelledby="client-title">
+      <p class="label"><b id="client-title">Client work</b> Live and in use</p>
+      <div class="list">
+        {clientWork.map((ex) => (
+          <article class="ex" id={ex.slug} aria-labelledby={`${ex.slug}-title`}>
+            <div class="ex-visual">
+              <ConceptVisual
+                type={ex.visual}
+                size="lg"
+                site={ex.url ? { name: ex.client ?? ex.title, url: ex.url, tags: ['Online ordering', 'Payments', 'Order dashboard'] } : undefined}
+              />
+            </div>
+            <div class="ex-text">
+              <div class="meta mono">
+                <span class="kind client">Client work</span>
+                <span>{ex.sector}</span>
+                {ex.scope && <span>{ex.scope}</span>}
+              </div>
+              <h2 id={`${ex.slug}-title`}>{ex.title}</h2>
+              <div class="block">
+                <h3 class="mono">What they needed</h3>
+                <p>{ex.problem}</p>
+              </div>
+              <div class="block">
+                <h3 class="mono">What we built</h3>
+                <ol role="list">{ex.build.map((b) => <li>{b}</li>)}</ol>
+              </div>
+              {ex.stack && ex.stack.length > 0 && (
+                <div class="block">
+                  <h3 class="mono">Built with</h3>
+                  <ul class="chips" role="list">{ex.stack.map((t) => <li class="chip">{t}</li>)}</ul>
+                </div>
+              )}
+              {ex.url && (
+                <a class="btn btn-ink visit" href={ex.url} target="_blank" rel="noopener">
+                  Visit {ex.url.replace(/^https?:\/\//, '')} <Icon name="arrow-up-right" />
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="container group" aria-labelledby="concept-title">
+    <p class="label"><b id="concept-title">Worked examples</b> Concepts</p>
     <div class="note">
       <p class="note-k mono">A note on these</p>
       <p>
         These are <strong>concept builds</strong>: realistic scenarios we’ve designed to show how we think about a
-        problem, what we’d build and which tools we’d use. They are not client projects. As client work is cleared for
-        publishing, it will appear here and be labelled as such.
+        problem, what we’d build and which tools we’d use. They are not client projects.
       </p>
     </div>
-  </PageHero>
-
-  <div class="container list">
-    {examples.map((ex, i) => (
-      <article class:list={['ex', { flip: i % 2 === 1 }]} id={ex.slug} aria-labelledby={`${ex.slug}-title`}>
-        <div class="ex-visual">
-          <ConceptVisual type={ex.visual} size="lg" />
-        </div>
-        <div class="ex-text">
-          <div class="meta mono">
-            <span class="kind">{ex.kind === 'concept' ? 'Concept' : 'Client work'}</span>
-            <span>{ex.sector}</span>
-            <span>{ex.scope}</span>
+    <div class="list">
+      {concepts.map((ex, i) => (
+        <article class:list={['ex', { flip: i % 2 === 0 }]} id={ex.slug} aria-labelledby={`${ex.slug}-title`}>
+          <div class="ex-visual">
+            <ConceptVisual type={ex.visual} size="lg" />
           </div>
-          <h2 id={`${ex.slug}-title`}>{ex.title}</h2>
-          <div class="block">
-            <h3 class="mono">The situation</h3>
-            <p>{ex.problem}</p>
+          <div class="ex-text">
+            <div class="meta mono">
+              <span class="kind">Concept</span>
+              <span>{ex.sector}</span>
+              {ex.scope && <span>{ex.scope}</span>}
+            </div>
+            <h2 id={`${ex.slug}-title`}>{ex.title}</h2>
+            <div class="block">
+              <h3 class="mono">The situation</h3>
+              <p>{ex.problem}</p>
+            </div>
+            <div class="block">
+              <h3 class="mono">What we’d build</h3>
+              <ol role="list">{ex.build.map((b) => <li>{b}</li>)}</ol>
+            </div>
+            {ex.stack && ex.stack.length > 0 && (
+              <div class="block">
+                <h3 class="mono">Tools we’d use</h3>
+                <ul class="chips" role="list">{ex.stack.map((t) => <li class="chip">{t}</li>)}</ul>
+              </div>
+            )}
+            <p class="svc-links">
+              Related: {tags(ex).join(', ')}
+            </p>
           </div>
-          <div class="block">
-            <h3 class="mono">What we’d build</h3>
-            <ol role="list">{ex.build.map((b) => <li>{b}</li>)}</ol>
-          </div>
-          <div class="block">
-            <h3 class="mono">Stack</h3>
-            <ul class="chips" role="list">{ex.stack.map((t) => <li class="chip">{t}</li>)}</ul>
-          </div>
-          <p class="svc-links">
-            Related:{' '}
-            {ex.services.map((slug, j) => {
-              const s = serviceBySlug(slug);
-              return s ? (
-                <>
-                  <a href={`/services/${s.slug}/`}>{s.name}</a>
-                  {j < ex.services.length - 1 ? ', ' : ''}
-                </>
-              ) : null;
-            })}
-          </p>
-        </div>
-      </article>
-    ))}
-  </div>
+        </article>
+      ))}
+    </div>
+  </section>
 
   <CTA title="Got a problem like one of these?" body="Tell us what it looks like in your business. The first call is free and comes with an honest opinion." />
 </Base>
 
 <style>
+  .group {
+    display: grid;
+    gap: clamp(40px, 5vw, 64px);
+    padding-bottom: var(--section);
+  }
+  .group + .group {
+    padding-top: 0;
+  }
+  .kind.client {
+    color: #0c6b3c;
+  }
+  .visit {
+    justify-self: start;
+  }
   .note {
     display: grid;
     grid-template-columns: 200px 1fr;
     gap: 12px var(--gutter);
-    margin-top: 48px;
+    margin-top: 0;
     padding: 24px 0;
     border-block: 1px solid var(--line-2);
     max-width: 920px;
@@ -112,7 +179,6 @@ const jsonLd = {
   .list {
     display: grid;
     gap: clamp(88px, 11vw, 150px);
-    padding-bottom: var(--section);
   }
   .ex {
     display: grid;

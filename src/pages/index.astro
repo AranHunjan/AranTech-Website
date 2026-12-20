@@ -9,6 +9,7 @@ import CTA from '../components/CTA.astro';
 import Icon from '../components/Icon.astro';
 import { SITE } from '../config';
 import { homeFaqs } from '../data/studio';
+import { clientWork } from '../data/examples';
 
 const site = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
 
@@ -64,6 +65,30 @@ const jsonLd = [
     </div>
     <OrderDesk />
   </section>
+
+  <!-- Real work -->
+  {clientWork.length > 0 && (
+    <section class="container shipped" aria-labelledby="shipped-title">
+      <p class="label"><b id="shipped-title">Recently shipped</b> Client work</p>
+      {clientWork.slice(0, 2).map((ex) => (
+        <article class="ship">
+          <div class="ship-main">
+            <h2>{ex.client ?? ex.title}</h2>
+            <p class="ship-sector mono">{ex.sector}</p>
+          </div>
+          <p class="ship-sum">{ex.summary}</p>
+          <div class="ship-links">
+            {ex.url && (
+              <a class="btn btn-ink btn-sm" href={ex.url} target="_blank" rel="noopener">
+                Visit the site <Icon name="arrow-up-right" />
+              </a>
+            )}
+            <a class="arrow-link" href={`/examples/#${ex.slug}`}>What we built <Icon name="arrow" /></a>
+          </div>
+        </article>
+      ))}
+    </section>
+  )}
 
   <!-- Sound familiar -->
   <section class="section container sym-sec" aria-labelledby="sym-title">
@@ -201,6 +226,48 @@ const jsonLd = [
   @media (max-width: 600px) {
     .sym-sec :global(.sym) {
       grid-template-columns: 1fr;
+    }
+  }
+  .shipped {
+    display: grid;
+    gap: 22px;
+    padding-top: clamp(64px, 8vw, 104px);
+  }
+  .ship {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) auto;
+    gap: 16px var(--gutter);
+    align-items: center;
+    padding: 22px 26px;
+    border-radius: var(--radius-m);
+    background: rgb(255 255 255 / 0.6);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .ship h2 {
+    font-size: var(--step-2);
+    letter-spacing: -0.03em;
+  }
+  .ship-sector {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: #0c6b3c;
+  }
+  .ship-sum {
+    color: var(--ink-2);
+  }
+  .ship-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+    justify-content: end;
+  }
+  @media (max-width: 900px) {
+    .ship {
+      grid-template-columns: 1fr;
+    }
+    .ship-links {
+      justify-content: start;
     }
   }
   .also {

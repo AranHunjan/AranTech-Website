@@ -15,12 +15,36 @@ export type Example = {
   summary: string;
   problem: string;
   build: string[];
-  stack: string[];
-  scope: string;
-  visual: 'flow' | 'pipeline' | 'stock' | 'chat' | 'frames';
+  stack?: string[];
+  scope?: string;
+  /** Live link for client work */
+  url?: string;
+  /** Client name, shown on the title card for client work */
+  client?: string;
+  visual: 'flow' | 'pipeline' | 'stock' | 'chat' | 'frames' | 'site';
 };
 
 export const examples: Example[] = [
+  {
+    slug: 'crumbs-and-cravings',
+    kind: 'client',
+    client: 'Crumbs & Cravings',
+    title: 'Online ordering for Crumbs & Cravings',
+    sector: 'Bakery',
+    services: ['ai-websites', 'ai-process-automation'],
+    summary:
+      'A website where customers order and pay online, and an admin dashboard where the bakery manages every order.',
+    problem:
+      'Crumbs & Cravings needed a website where customers could order and pay online, and one place to see and manage those orders.',
+    build: [
+      'A website for the bakery, live at crumbsandcravings.ca.',
+      'Online ordering, with payment taken at checkout.',
+      'Every paid order recorded and processed.',
+      'An admin dashboard where the owner sees and manages all orders.',
+    ],
+    url: 'https://crumbsandcravings.ca',
+    visual: 'site',
+  },
   {
     slug: 'order-desk',
     kind: 'concept',
@@ -122,5 +146,8 @@ export const examples: Example[] = [
     visual: 'stock',
   },
 ];
+
+export const clientWork = examples.filter((e) => e.kind === 'client');
+export const concepts = examples.filter((e) => e.kind === 'concept');
 
 export const exampleBySlug = (slug: string) => examples.find((e) => e.slug === slug);
