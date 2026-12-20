@@ -1,0 +1,216 @@
+---
+/**
+ * Technical-drawing backdrop: a measured grid with orthogonal wiring, nodes
+ * and a few labelled junctions. Generated from a seed, so every board is
+ * different but stable between builds. Glass placed on top of it bends the
+ * lines at its edges, which is what makes the material read as glass.
+ */
+interface Props {
+  seed?: number;
+  tone?: 'paper' | 'night';
+  wires?: number;
+  labels?: string[];
+  animate?: boolean;
+  showTags?: boolean;
+  class?: string;
+}
+
+const {
+  seed = 7,
+  tone = 'paper',
+  wires = 7,
+  labels = ['in', 'read', 'match', 'review', 'out', 'tally', 'crm', 'erp', 'gst', 'notify'],
+  animate = true,
+  showTags = tone === 'paper',
+  class: className = '',
+} = Astro.props;
+
+// mulberry32: small seeded PRNG
+function rng(a: number) {
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const r = rng(seed * 9973 + 17);
+const W = 1200;
+const H = 800;
+const G = 40;
+const RAD = 16;
+const snap = (v: number) => Math.round(v / G) * G;
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+type Pt = [number, number];
+const toPath = (pts: Pt[]) => {
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i - 1];
+    const [px, py] = pts[i];
+    const [bx, by] = pts[i + 1];
+    const l1 = Math.hypot(px - ax, py - ay) || 1;
+    const l2 = Math.hypot(bx - px, by - py) || 1;
+    const rr = Math.min(RAD, l1 / 2, l2 / 2);
+    const sx = px - ((px - ax) / l1) * rr;
+    const sy = py - ((py - ay) / l1) * rr;
+    const ex = px + ((bx - px) / l2) * rr;
+    const ey = py + ((by - py) / l2) * rr;
+    d += ` L${sx.toFixed(1)} ${sy.toFixed(1)} Q${px} ${py} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+  }
+  const last = pts[pts.length - 1];
+  return d + ` L${last[0]} ${last[1]}`;
+};
+
+const paths: { d: string; len: number }[] = [];
+const nodes: { x: number; y: number; kind: 'ring' | 'dot' | 'accent' }[] = [];
+const tags: { x: number; y: number; text: string }[] = [];
+const used = new Set<number>();
+
+for (let i = 0; i < wires; i++) {
+  let y = snap(G * 2 + r() * (H - G * 4));
+  for (let tries = 0; used.has(y) && tries < 6; tries++) y = snap(G * 2 + r() * (H - G * 4));
+  used.add(y);
+  let x = -G;
+  const pts: Pt[] = [[x, y]];
+  let len = 0;
+  let ended = false;
+  while (!ended) {
+    const run = snap(G * 3 + r() * G * 8);
+    const nx = x + run;
+    if (nx >= W) {
+      pts.push([W + G, y]);
+      len += W + G - x;
+      ended = true;
+      break;
+    }
+    if (x > W * 0.3 && r() < 0.18) {
+      pts.push([nx, y]);
+      len += run;
+      nodes.push({ x: nx, y, kind: r() < 0.3 ? 'accent' : 'ring' });
+      ended = true;
+      break;
+    }
+    let ny = clamp(y + snap((r() < 0.5 ? -1 : 1) * (G * 2 + r() * G * 5)), G * 2, H - G * 2);
+    if (ny === y) ny = y + (y > H / 2 ? -G * 2 : G * 2);
+    pts.push([nx, y], [nx, ny]);
+    len += run + Math.abs(ny - y);
+    if (r() < 0.5) nodes.push({ x: nx, y, kind: 'dot' });
+    if (r() < 0.22 && tags.length < labels.length) tags.push({ x: nx, y: ny, text: labels[tags.length] });
+    x = nx;
+    y = ny;
+  }
+  paths.push({ d: toPath(pts), len });
+}
+
+// the longest wire carries the moving signal
+const active = paths.reduce((a, b) => (b.len > a.len ? b : a), paths[0]);
+---
+<div class:list={['schematic', `schematic-${tone}`, className]} aria-hidden="true">
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" focusable="false">
+    <g class="wires">
+      {paths.map((p) => <path d={p.d} />)}
+    </g>
+    <path class:list={['signal', { 'is-anim': animate }]} d={active.d} pathLength="1000" />
+    <g class="nodes">
+      {nodes.map((n) =>
+        n.kind === 'dot' ? (
+          <circle class="n-dot" cx={n.x} cy={n.y} r="3" />
+        ) : (
+          <circle class:list={['n-ring', { 'n-accent': n.kind === 'accent' }]} cx={n.x} cy={n.y} r="6" />
+        ),
+      )}
+    </g>
+    <g class="tags">
+      {showTags && tags.map((t) => (
+        <g transform={`translate(${t.x} ${t.y})`}>
+          <rect x="-4" y="-11" width={t.text.length * 7.4 + 16} height="22" rx="6" />
+          <text x="4" y="4">{t.text}</text>
+        </g>
+      ))}
+    </g>
+  </svg>
+</div>
+
+<style>
+  .schematic {
+    --s-ink: 13 14 16;
+    --s-bg: var(--paper-2);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--s-bg);
+    background-image:
+      linear-gradient(rgb(var(--s-ink) / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--s-ink) / 0.06) 1px, transparent 1px),
+      linear-gradient(rgb(var(--s-ink) / 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--s-ink) / 0.025) 1px, transparent 1px);
+    background-size:
+      80px 80px,
+      80px 80px,
+      16px 16px,
+      16px 16px;
+    background-position: -1px -1px;
+  }
+  .schematic-night {
+    --s-ink: 243 241 236;
+    --s-bg: var(--night);
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+  .wires path {
+    fill: none;
+    stroke: rgb(var(--s-ink) / 0.24);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .signal {
+    fill: none;
+    stroke: var(--signal);
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-dasharray: 60 940;
+    stroke-dashoffset: 1000;
+    vector-effect: non-scaling-stroke;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .signal.is-anim {
+      animation: signal 7s linear infinite;
+    }
+  }
+  @keyframes signal {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .n-dot {
+    fill: rgb(var(--s-ink) / 0.45);
+  }
+  .n-ring {
+    fill: var(--s-bg);
+    stroke: rgb(var(--s-ink) / 0.55);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .n-accent {
+    fill: var(--signal);
+    stroke: var(--signal);
+  }
+  .tags rect {
+    fill: var(--s-bg);
+    stroke: rgb(var(--s-ink) / 0.35);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .tags text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    fill: rgb(var(--s-ink) / 0.6);
+  }
+</style>

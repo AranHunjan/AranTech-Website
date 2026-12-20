@@ -3,7 +3,7 @@
  * Small glass vignettes that illustrate a service or worked example.
  * Purely illustrative: built from HTML so they stay sharp and light.
  */
-import Wallpaper from './Wallpaper.astro';
+import Schematic from './Schematic.astro';
 
 interface Props {
   type: 'flow' | 'pipeline' | 'stock' | 'chat' | 'frames';
@@ -12,13 +12,7 @@ interface Props {
 }
 const { type, class: className = '', size = 'md' } = Astro.props;
 
-const wallpaper = {
-  flow: 'ember',
-  pipeline: 'dusk',
-  stock: 'citrus',
-  chat: 'sea',
-  frames: 'dusk',
-} as const;
+const seeds = { flow: 3, pipeline: 8, stock: 13, chat: 21, frames: 34 } as const;
 
 const kanban = [
   { col: 'New', items: [['Aditi S.', 'IG'], ['Rohan M.', 'Web'], ['Farah K.', 'Google']] },
@@ -35,8 +29,8 @@ const stock = [
   { name: 'Welding rod', level: 41 },
 ];
 ---
-<div class:list={['cv wallpaper', `cv-${type}`, `cv-${size}`, className]} aria-hidden="true">
-  <Wallpaper variant={wallpaper[type]} animate={false} />
+<div class:list={['cv', `cv-${type}`, `cv-${size}`, className]} aria-hidden="true">
+  <Schematic seed={seeds[type]} wires={6} animate={false} />
 
   {type === 'flow' && (
     <div class="flow">
@@ -118,6 +112,9 @@ const stock = [
 <style>
   .cv {
     position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px var(--line);
     display: grid;
     place-items: center;
     aspect-ratio: 4 / 3;
@@ -133,8 +130,9 @@ const stock = [
     font-size: 0.88rem;
   }
   .cv .glass {
-    --g-alpha: 0.48;
-    --g-blur: 14px;
+    --g-tint: 247 246 242;
+    --g-alpha: 0.7;
+    --g-blur: 5px;
   }
   .mono {
     font-family: var(--font-mono);
@@ -411,8 +409,8 @@ const stock = [
     border-radius: 9px;
     overflow: hidden;
     background:
-      radial-gradient(70% 60% at 50% 80%, rgb(255 255 255 / 0.55), transparent 70%),
-      linear-gradient(160deg, #ffd0b0, #e86a4a);
+      radial-gradient(70% 60% at 50% 85%, rgb(255 255 255 / 0.9), transparent 70%),
+      linear-gradient(160deg, #e9e6df, #d5d0c5);
   }
   .tall .shot {
     aspect-ratio: 9 / 16;

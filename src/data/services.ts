@@ -10,6 +10,8 @@ export type Service = {
   headline: string;
   /** One line used in lists and cards */
   short: string;
+  /** A concrete example of what a client ends up with */
+  outcome: string;
   intro: string;
   seoTitle: string;
   seoDescription: string;
@@ -33,6 +35,8 @@ export const services: Service[] = [
     headline: 'AI process automation for the work that eats your week',
     short:
       'Orders, invoices, follow-ups and reports that move by themselves, with a person checking the parts that matter.',
+    outcome:
+      'WhatsApp, email and PDF orders become Tally invoices without anyone retyping them, with a review screen for anything unclear.',
     intro:
       'Most operations work is a chain of small, predictable steps: read the email, find the customer, type the order, send the update. We hand those steps to software that reads documents, makes routine decisions and passes anything unusual to someone on your team.',
     seoTitle: 'AI Process Automation Services: Workflow & Document Automation',
@@ -117,6 +121,8 @@ export const services: Service[] = [
     headline: 'CRMs your sales team will actually open',
     short:
       'Leads, follow-ups and customer history in one place, set up on Zoho, HubSpot or Salesforce, or built from scratch when nothing fits.',
+    outcome:
+      'Enquiries from Instagram, IndiaMART, JustDial and your website land in one pipeline, and follow-ups go out on time even when someone’s on leave.',
     intro:
       'A CRM only works if people use it. We set it up around the way your team already sells, pull in leads from every channel automatically, and take care of the follow-ups people forget.',
     seoTitle: 'Custom CRM Development & CRM Implementation',
@@ -197,6 +203,8 @@ export const services: Service[] = [
     headline: 'ERP built around the business you actually run',
     short:
       'Inventory, purchasing, production, billing and accounts tied together, on Odoo or ERPNext, or built for a process nobody else has.',
+    outcome:
+      'Stock, purchase, production and billing in one system whose numbers agree with your accountant’s Tally at month-end.',
     intro:
       'An ERP should give everyone the same numbers: the store, the shop floor, sales and accounts. We roll it out one module at a time so the business never stops, and we keep the tools your accountant already trusts.',
     seoTitle: 'ERP Development & Implementation: Odoo, ERPNext & Custom ERP',
@@ -277,6 +285,8 @@ export const services: Service[] = [
     headline: 'Websites that load fast, rank well and answer questions at 2 a.m.',
     short:
       'Fast, carefully designed sites built for search from day one, with AI assistants that answer from your own content.',
+    outcome:
+      'A fast site that shows up in local search, takes bookings and answers the questions your front desk hears all day.',
     intro:
       'Your website is often the first conversation a customer has with you. We design it from scratch, build it to load quickly on any phone, structure it so search engines understand it, and add an assistant that answers what your front desk gets asked every day.',
     seoTitle: 'AI Website Development: Fast, SEO-Ready Sites with AI Assistants',
@@ -358,6 +368,8 @@ export const services: Service[] = [
     headline: 'AI video at the volume social media demands',
     short:
       'Product videos, ad variations, explainers and training content: scripted, generated and edited with AI, then finished by people.',
+    outcome:
+      'A short video for every product in your catalogue, in Hindi and English and in three formats, produced from one spreadsheet.',
     intro:
       'Brands need far more video than shoots can supply. We use generative video, voice and editing tools to produce it in volume while keeping your products accurate and your style consistent. Every frame is checked by a person before it’s published.',
     seoTitle: 'AI Video Generation Services: Product Videos, Ads & Explainers',

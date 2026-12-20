@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import HeroStage from '../components/HeroStage.astro';
+import OrderDesk from '../components/OrderDesk.astro';
 import ServiceIndex from '../components/ServiceIndex.astro';
 import Capabilities from '../components/Capabilities.astro';
 import ExampleCard from '../components/ExampleCard.astro';
@@ -9,15 +9,13 @@ import Principles from '../components/Principles.astro';
 import FAQ from '../components/FAQ.astro';
 import CTA from '../components/CTA.astro';
 import Icon from '../components/Icon.astro';
-import Wallpaper from '../components/Wallpaper.astro';
+import Schematic from '../components/Schematic.astro';
 import { SITE } from '../config';
 import { examples } from '../data/examples';
 import { homeFaqs } from '../data/studio';
 
 const site = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
 const featured = ['order-desk', 'admissions-crm', 'catalogue-video'].map((s) => examples.find((e) => e.slug === s)!);
-
-const tools = ['Tally', 'Zoho', 'Google Workspace', 'Microsoft 365', 'WhatsApp', 'Shopify', 'Razorpay', 'HubSpot', 'Salesforce', 'Odoo', 'ERPNext', 'n8n'];
 
 const jsonLd = [
   {
@@ -44,31 +42,23 @@ const jsonLd = [
   <!-- Hero -->
   <section class="hero container" aria-labelledby="hero-title">
     <div class="hero-top">
-      <p class="label hero-label"><b>AranTech</b> Software for the way your business actually works</p>
-      <h1 id="hero-title">Your business runs on <span class="serif">copy‑paste.</span> Let’s fix that.</h1>
+      <p class="label hero-label"><b>AranTech</b> Software engineering for operations</p>
+      <h1 id="hero-title">Order desks, CRMs and ERPs, engineered for businesses that have outgrown spreadsheets.</h1>
       <div class="hero-side">
         <p class="lede">
-          We design and build AI process automation, CRMs, ERPs, websites and AI video for growing businesses.
-          Everything is shaped around how your team already works, so people keep using it.
+          We’re a small engineering team. We also build fast websites and AI video, and we use AI where it earns its
+          place, with a person checking anything that touches money or customers.
         </p>
         <div class="hero-actions">
           <a class="btn btn-ink" href="/contact/">Start a project <Icon name="arrow" /></a>
-          <a class="btn btn-ghost" href="/services/">See what we build</a>
+          <a class="btn btn-ghost" href="#desk">Try the order desk</a>
         </div>
       </div>
     </div>
-    <div class="hero-stage" data-reveal>
-      <HeroStage />
+    <div class="hero-desk" id="desk">
+      <p class="desk-lead mono">Below is a small version of a system we build. Paste an order the way your customers actually send them.</p>
+      <OrderDesk />
     </div>
-  </section>
-
-  <!-- Integrations, as plain text -->
-  <section class="container tools" aria-label="Tools we integrate with">
-    <p class="mono tools-k">Connects to what you already use</p>
-    <ul role="list" class="tools-list">
-      {tools.map((t) => <li>{t}</li>)}
-      <li class="more">and most tools with an API</li>
-    </ul>
   </section>
 
   <!-- Services -->
@@ -99,9 +89,7 @@ const jsonLd = [
 
   <!-- Examples (night) -->
   <section class="on-night examples-sec" aria-labelledby="ex-title">
-    <div class="night-glow" aria-hidden="true">
-      <div class="wallpaper"><Wallpaper variant="night" /></div>
-    </div>
+    <div class="night-bg" aria-hidden="true"><Schematic tone="night" seed={5} wires={9} /></div>
     <div class="container section">
       <div class="section-head">
         <p class="label"><b>Worked examples</b></p>
@@ -139,7 +127,7 @@ const jsonLd = [
   <section class="ai-band" aria-labelledby="ai-title">
     <div class="container ai-inner">
       <p class="label"><b>How we build</b></p>
-      <h2 id="ai-title" data-reveal>AI writes the first draft. <span class="serif">People decide what ships.</span></h2>
+      <h2 id="ai-title" data-reveal>AI writes the first draft. <span class="dim">People decide what ships.</span></h2>
       <div class="ai-cols" data-reveal style="--d:100ms">
         <p>
           We use AI throughout our own work: drafting code, tests, documentation, copy and storyboards. That’s how a
@@ -194,14 +182,10 @@ const jsonLd = [
   }
   h1 {
     grid-column: 1 / span 8;
-    font-size: var(--step-5);
-    letter-spacing: -0.048em;
-    line-height: 0.94;
-  }
-  h1 .serif {
-    font-weight: 400;
-    letter-spacing: -0.03em;
-    color: var(--signal-ink);
+    font-size: var(--step-4);
+    letter-spacing: -0.042em;
+    line-height: 1;
+    max-width: 19ch;
   }
   .hero-side {
     grid-column: 9 / -1;
@@ -218,54 +202,30 @@ const jsonLd = [
     flex-wrap: wrap;
     gap: 10px;
   }
-  .hero-stage {
+  .hero-desk {
     margin-top: clamp(40px, 6vw, 72px);
+    scroll-margin-top: 96px;
+  }
+  .desk-lead {
+    margin-bottom: 14px;
+    font-size: 0.78rem;
+    color: var(--ink-3);
   }
   @media (max-width: 1000px) {
     h1,
     .hero-side {
       grid-column: 1 / -1;
     }
-    .hero-side {
-      max-width: 560px;
+    h1 {
+      max-width: 22ch;
     }
   }
-
-  /* tools */
-  .tools {
-    display: grid;
-    grid-template-columns: 220px 1fr;
-    gap: 16px var(--gutter);
-    align-items: baseline;
-    padding-top: clamp(56px, 7vw, 88px);
-  }
-  .tools-k {
-    font-size: 0.76rem;
-    color: var(--ink-3);
-  }
-  .tools-list {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 0;
-    font-size: var(--step-1);
-    font-weight: 550;
-    letter-spacing: -0.02em;
-    color: var(--ink-2);
-  }
-  .tools-list li:not(:last-child)::after {
-    content: '/';
-    margin: 0 14px;
-    color: var(--ink-4);
-    font-weight: 400;
-  }
-  .tools-list .more {
-    color: var(--ink-3);
-    font-weight: 400;
-  }
-  @media (max-width: 760px) {
-    .tools {
-      grid-template-columns: 1fr;
+  @media (max-width: 560px) {
+    h1 {
+      font-size: 2.15rem;
+    }
+    .hero-side {
+      max-width: 560px;
     }
   }
 
@@ -279,18 +239,13 @@ const jsonLd = [
     overflow: hidden;
     isolation: isolate;
   }
-  .night-glow {
+  .night-bg {
     position: absolute;
     inset: 0;
     z-index: -1;
-    opacity: 0.9;
-    mask-image: radial-gradient(70% 60% at 70% 30%, #000, transparent 75%);
-    -webkit-mask-image: radial-gradient(70% 60% at 70% 30%, #000, transparent 75%);
-  }
-  .night-glow .wallpaper {
-    position: absolute;
-    inset: 0;
-    background: var(--night);
+    opacity: 0.5;
+    mask-image: linear-gradient(180deg, #000, transparent 70%);
+    -webkit-mask-image: linear-gradient(180deg, #000, transparent 70%);
   }
   .ex-grid {
     display: grid;
@@ -332,9 +287,8 @@ const jsonLd = [
     line-height: 0.98;
     max-width: 15ch;
   }
-  .ai-band h2 .serif {
+  .ai-band h2 .dim {
     display: block;
-    font-weight: 400;
     color: var(--ink-3);
   }
   .ai-cols {

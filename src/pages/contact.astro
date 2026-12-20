@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import Wallpaper from '../components/Wallpaper.astro';
+import Schematic from '../components/Schematic.astro';
 import Icon from '../components/Icon.astro';
 import { services } from '../data/services';
 import { SITE } from '../config';
@@ -48,8 +48,8 @@ const next = [
       </div>
     </div>
 
-    <div class="form-stage wallpaper">
-      <Wallpaper variant="sea" />
+    <div class="form-stage">
+      <Schematic seed={27} wires={8} />
       <form class="form glass" data-liquid data-bezel="24" data-contact novalidate>
         <div class="row two">
           <label>
@@ -165,12 +165,17 @@ const next = [
   }
 
   .form-stage {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px var(--line);
     border-radius: var(--radius-l);
     padding: clamp(14px, 3vw, 36px);
   }
   .form {
-    --g-alpha: 0.55;
-    --g-blur: 22px;
+    --g-tint: 247 246 242;
+    --g-alpha: 0.74;
+    --g-blur: 7px;
     --g-radius: 26px;
     display: grid;
     gap: 18px;

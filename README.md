@@ -49,9 +49,11 @@ node scripts/generate-og.mjs   # needs Playwright + Chromium
 
 ## Design notes
 
-- **Liquid glass:** `.glass` is a frosted material that works in every modern browser. In Chromium-based browsers, `src/scripts/liquid-glass.ts` adds real edge refraction using an SVG displacement map, applied through `backdrop-filter`. It respects `prefers-reduced-transparency` and `prefers-reduced-motion`.
-- **Wallpapers** (`src/components/Wallpaper.astro`) are generated SVG colour fields with film grain, so the glass always has something to refract.
-- **Type:** Schibsted Grotesk (UI and headings), Newsreader italic (accents), IBM Plex Mono (labels).
+- **Identity:** paper, ink and one signal orange. The visual language is technical drawing: a measured grid with orthogonal wiring and nodes (`src/components/Schematic.astro`, generated from a seed). There are no gradients.
+- **Logo:** a lowercase “a” drawn as wiring. The hook and the bowl merge into one line that leaves through an orange output node (`src/components/Logo.astro`, `public/favicon.svg`).
+- **Order desk demo** (`src/components/OrderDesk.astro`, `src/scripts/order-desk.ts`): a working order-intake pipeline that runs in the browser. It reads Hinglish and English orders with typos, matches them to a demo catalogue, applies GST, flags anything uncertain for review and drafts the reply. The catalogue and customers are fictional, and the page says so.
+- **Liquid glass:** `.glass` is a clear, lightly frosted material. In Chromium-based browsers, `src/scripts/liquid-glass.ts` adds real edge refraction through an SVG displacement map, and it's most visible where glass sits over the wiring. It respects `prefers-reduced-transparency` and `prefers-reduced-motion`.
+- **Type:** Schibsted Grotesk (UI and headings) and IBM Plex Mono (labels and data).
 
 ## Deploying
 

@@ -1,10 +1,31 @@
 ---
-interface Props { size?: number; class?: string }
-const { size = 28, class: className = '' } = Astro.props;
+/**
+ * AranTech mark: a lowercase “a” drawn as wiring. The hook and the bowl are
+ * two paths that merge into one line and leave through an orange output node.
+ *
+ * variant="tile"  ink tile with paper wiring (app icon, nav, favicon)
+ * variant="mark"  wiring only, in the current text colour
+ */
+interface Props { size?: number; variant?: 'tile' | 'mark'; class?: string; title?: string }
+const { size = 28, variant = 'tile', class: className = '', title } = Astro.props;
+const sw = variant === 'tile' ? 5.6 : 5;
 ---
-<svg class={className} width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-  <rect x="0.5" y="0.5" width="31" height="31" rx="9.5" fill="#0d0e10" />
-  <path d="M9.2 23.2 16 9.4l6.8 13.8" fill="none" stroke="#f3f1ec" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M12.3 18.2h7.4" fill="none" stroke="#f3f1ec" stroke-width="2.5" stroke-linecap="round" />
-  <circle cx="16" cy="9.4" r="3" fill="#e8481c" stroke="#0d0e10" stroke-width="1.2" />
+<svg
+  class={className}
+  width={size}
+  height={size}
+  viewBox="0 0 48 48"
+  role={title ? 'img' : undefined}
+  aria-label={title}
+  aria-hidden={title ? undefined : 'true'}
+  focusable="false"
+>
+  {variant === 'tile' && <rect width="48" height="48" rx="14" fill="#0d0e10" />}
+  <g transform={variant === 'tile' ? 'translate(24 24.4) scale(0.68) translate(-24.9 -24.9)' : 'translate(-3.5 0)'}>
+    <g fill="none" stroke={variant === 'tile' ? '#f3f1ec' : 'currentColor'} stroke-width={sw} stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 17V16a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6v16a6 6 0 0 0 6 6" />
+      <path d="M34 23H20a6 6 0 0 0-6 6v3a6 6 0 0 0 6 6h20" />
+    </g>
+    <circle cx="41" cy="38" r={sw * 0.86} fill="#e8481c" />
+  </g>
 </svg>

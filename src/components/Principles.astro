@@ -5,7 +5,7 @@ import { principles } from '../data/studio';
   {principles.map((p, i) => (
     <li data-reveal style={`--d:${i * 70}ms`}>
       <span class="n mono">0{i + 1}</span>
-      <h3 class="serif">{p.title}</h3>
+      <h3>{p.title}</h3>
       <p>{p.body}</p>
     </li>
   ))}
@@ -31,8 +31,9 @@ import { principles } from '../data/studio';
     color: var(--ink-3);
   }
   h3 {
-    font-size: var(--step-3);
-    line-height: 1.08;
+    font-size: var(--step-2);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
   }
   p {
     grid-column: 2;

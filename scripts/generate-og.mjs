@@ -14,7 +14,6 @@ import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const font = (p) => readFileSync(join(root, 'node_modules', p)).toString('base64');
 const sans = font('@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2');
-const serif = font('@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2');
 const mono = font('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2');
 
 // Read service data without a TS toolchain: pull slug/name/headline out of the source.
@@ -25,55 +24,71 @@ const services = [...src.matchAll(/slug: '([^']+)',\s*index: '(\d+)',\s*name: '(
 
 const logo = readFileSync(join(root, 'public/favicon.svg'), 'utf8');
 
-const palettes = {
-  ember: ['#f6a273', '#cf3d1f', '#ff4d6d', '#ffc46b', '#1f33cf', '#7b93ff'],
-  dusk: ['#ffc2a6', '#e2557b', '#ff7a3d', '#ffd66e', '#16205c', '#4563ff'],
-  sea: ['#b9e2da', '#2b6f8f', '#ffd36b', '#ff7a3d', '#0c2a74', '#36d1bd'],
-  citrus: ['#f8dc8f', '#e7843a', '#ff5a5a', '#ffb24a', '#0d5566', '#3cc8b0'],
-};
+// Seeded orthogonal wiring, same idea as src/components/Schematic.astro
+function wiring(seed) {
+  let a = seed * 9973 + 17;
+  const r = () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const W = 1200, H = 630, G = 30, R = 12;
+  const snap = (v) => Math.round(v / G) * G;
+  const paths = [];
+  const dots = [];
+  for (let i = 0; i < 9; i++) {
+    let y = snap(G * 2 + r() * (H - G * 4));
+    let x = -G;
+    const pts = [[x, y]];
+    while (true) {
+      const nx = x + snap(G * 3 + r() * G * 8);
+      if (nx >= W) { pts.push([W + G, y]); break; }
+      let ny = Math.max(G * 2, Math.min(H - G * 2, y + snap((r() < 0.5 ? -1 : 1) * (G * 2 + r() * G * 5))));
+      if (ny === y) ny = y + (y > H / 2 ? -G * 2 : G * 2);
+      pts.push([nx, y], [nx, ny]);
+      if (r() < 0.4) dots.push([nx, y]);
+      x = nx; y = ny;
+    }
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let k = 1; k < pts.length - 1; k++) {
+      const [ax, ay] = pts[k - 1], [px, py] = pts[k], [bx, by] = pts[k + 1];
+      const l1 = Math.hypot(px - ax, py - ay) || 1, l2 = Math.hypot(bx - px, by - py) || 1;
+      const rr = Math.min(R, l1 / 2, l2 / 2);
+      d += ` L${px - ((px - ax) / l1) * rr} ${py - ((py - ay) / l1) * rr} Q${px} ${py} ${px + ((bx - px) / l2) * rr} ${py + ((by - py) / l2) * rr}`;
+    }
+    d += ` L${pts.at(-1)[0]} ${pts.at(-1)[1]}`;
+    paths.push(d);
+  }
+  return `<svg class="wires" viewBox="0 0 ${W} ${H}">${paths.map((d, i) => `<path d="${d}" stroke="${i === 2 ? '#e8481c' : 'rgba(13,14,16,.26)'}" stroke-width="${i === 2 ? 2.5 : 1.6}" fill="none"/>`).join('')}${dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="rgba(13,14,16,.5)"/>`).join('')}</svg>`;
+}
 
-const wallpaper = (p) => `
-<svg class="wp" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-  <defs>
-    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset="1" stop-color="${p[1]}"/></linearGradient>
-    <linearGradient id="r1" x1="0" y1="0" x2="1" y2=".3"><stop offset="0" stop-color="${p[2]}"/><stop offset="1" stop-color="${p[3]}"/></linearGradient>
-    <linearGradient id="r2" x1="0" y1=".2" x2="1" y2="0"><stop offset="0" stop-color="${p[4]}"/><stop offset="1" stop-color="${p[5]}"/></linearGradient>
-    <filter id="s" filterUnits="userSpaceOnUse" x="-400" y="-400" width="2400" height="1700"><feGaussianBlur stdDeviation="46"/></filter>
-    <filter id="h" filterUnits="userSpaceOnUse" x="-400" y="-400" width="2400" height="1700"><feGaussianBlur stdDeviation="14"/></filter>
-  </defs>
-  <rect width="1600" height="900" fill="url(#b)"/>
-  <path filter="url(#s)" d="M-160 700 C 260 430 560 940 980 640 S 1560 300 1820 520" stroke="url(#r1)" stroke-width="300" fill="none"/>
-  <path filter="url(#s)" d="M-220 210 C 220 40 520 470 930 260 S 1480 40 1820 250" stroke="url(#r2)" stroke-width="210" fill="none" opacity=".95"/>
-  <path filter="url(#h)" d="M-220 150 C 220 -20 520 410 930 200 S 1480 -20 1820 190" stroke="#fff" stroke-width="18" fill="none" opacity=".45"/>
-</svg>`;
-
-const page = ({ kicker, title, palette }) => `<!doctype html><html><head><style>
+const page = ({ kicker, title, seed }) => `<!doctype html><html><head><style>
 @font-face{font-family:S;src:url(data:font/woff2;base64,${sans}) format('woff2');font-weight:100 900}
-@font-face{font-family:N;src:url(data:font/woff2;base64,${serif}) format('woff2');font-style:italic}
 @font-face{font-family:M;src:url(data:font/woff2;base64,${mono}) format('woff2')}
 *{margin:0;box-sizing:border-box}
-body{width:1200px;height:630px;overflow:hidden;font-family:S;color:#0d0e10;position:relative;background:#e9774a}
-.wp{position:absolute;inset:-6%;width:112%;height:112%}
-.grain{position:absolute;inset:0;opacity:.5;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.panel{position:absolute;left:56px;top:56px;right:56px;bottom:56px;border-radius:36px;padding:56px 60px;display:flex;flex-direction:column;justify-content:space-between;
-background:rgba(255,255,255,.4);backdrop-filter:blur(26px) saturate(180%);
-box-shadow:inset 0 1px .5px rgba(255,255,255,.8),inset 0 -1px .5px rgba(255,255,255,.25),0 30px 80px -30px rgba(60,20,5,.45)}
+body{width:1200px;height:630px;overflow:hidden;font-family:S;color:#0d0e10;position:relative;background-color:#ebe8e1;
+background-image:linear-gradient(rgba(13,14,16,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(13,14,16,.06) 1px,transparent 1px),linear-gradient(rgba(13,14,16,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(13,14,16,.025) 1px,transparent 1px);
+background-size:60px 60px,60px 60px,15px 15px,15px 15px}
+.wires{position:absolute;inset:0;width:100%;height:100%}
+.panel{position:absolute;left:64px;top:64px;right:64px;bottom:64px;border-radius:34px;padding:52px 58px;display:flex;flex-direction:column;justify-content:space-between;
+background:rgba(247,246,242,.78);backdrop-filter:blur(6px) saturate(160%);
+box-shadow:inset 0 1px .5px rgba(255,255,255,.95),inset 0 0 0 1px rgba(13,14,16,.06),0 30px 70px -30px rgba(13,14,16,.35)}
 .top{display:flex;align-items:center;gap:14px;font-weight:650;font-size:30px;letter-spacing:-.03em}
-.top svg{width:42px;height:42px}
+.top svg{width:44px;height:44px}
 .k{margin-left:auto;font-family:M;font-size:18px;font-weight:400;letter-spacing:0;color:#33353a}
-h1{font-size:${title.length > 46 ? 64 : 76}px;line-height:.98;letter-spacing:-.045em;font-weight:620;max-width:960px;text-wrap:balance}
-h1 em{font-family:N;font-weight:400;font-style:italic;letter-spacing:-.02em;color:#8f2a0b}
-</style></head><body>${wallpaper(palette)}<div class="grain"></div>
+h1{font-size:${title.length > 60 ? 54 : title.length > 46 ? 62 : 72}px;line-height:1;letter-spacing:-.045em;font-weight:620;max-width:980px;text-wrap:balance}
+</style></head><body>${wiring(seed)}
 <div class="panel"><div class="top">${logo}<span>AranTech</span><span class="k">${kicker}</span></div><h1>${title}</h1></div>
 </body></html>`;
 
 const jobs = [
-  { file: 'default', kicker: 'AI automation · CRM · ERP · Web · Video', title: 'Your business runs on <em>copy‑paste.</em> Let’s fix that.', palette: palettes.ember },
+  { file: 'default', kicker: 'Software engineering for operations', title: 'Order desks, CRMs and ERPs, engineered for businesses that have outgrown spreadsheets.', seed: 11 },
   ...services.map((s, i) => ({
     file: s.slug,
     kicker: `Service ${s.index} · ${s.name}`,
     title: s.headline,
-    palette: Object.values(palettes)[i % 4],
+    seed: 20 + i * 7,
   })),
 ];
 

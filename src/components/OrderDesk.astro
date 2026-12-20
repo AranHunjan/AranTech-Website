@@ -1,0 +1,536 @@
+---
+import Schematic from './Schematic.astro';
+import { processOrder, renderOutput, renderStages, samples, catalogue } from '../scripts/order-desk';
+
+const first = processOrder(samples[0].text);
+---
+<figure class="desk-fig" aria-labelledby="desk-title">
+  <div class="desk" data-desk>
+    <Schematic seed={11} wires={8} />
+
+    <header class="desk-top">
+      <div class="desk-id">
+        <span class="desk-mark" aria-hidden="true"></span>
+        <h2 id="desk-title">Order desk</h2>
+        <span class="desk-tag mono">live demo · runs in your browser</span>
+      </div>
+      <div class="samples" role="group" aria-label="Sample messages">
+        {samples.map((s, i) => (
+          <button type="button" class:list={['sample', { on: i === 0 }]} data-sample={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {s.label}
+          </button>
+        ))}
+      </div>
+    </header>
+
+    <div class="desk-grid">
+      <div class="pane pane-in glass" data-liquid data-bezel="18">
+        <label class="pane-k mono" for="desk-input">01 · Incoming message</label>
+        <textarea id="desk-input" data-input spellcheck="false" rows="7">{samples[0].text}</textarea>
+        <p class="pane-hint">Edit it, or write your own. Try a typo, a Hindi number, or something we don’t stock.</p>
+        <div class="cat">
+          <p class="pane-k mono">In the demo catalogue</p>
+          <ul role="list">{catalogue.map((c) => <li>{c.name.replace(/\s*\(.*\)/, '')}</li>)}</ul>
+        </div>
+      </div>
+
+      <div class="pane pane-mid glass" data-liquid data-bezel="18">
+        <p class="pane-k mono">Pipeline</p>
+        <ol class="stages" data-stages aria-label="Processing steps" set:html={renderStages(first)} />
+      </div>
+
+      <div class="pane pane-out glass" data-liquid data-bezel="18">
+        <p class="pane-k mono">02 · Sales order, drafted</p>
+        <div class="out" data-output aria-live="polite" set:html={renderOutput(first)} />
+      </div>
+    </div>
+  </div>
+  <figcaption class="desk-cap">
+    <span class="mono">How this works</span>
+    <span>
+      A rule-based reader with fuzzy matching, a few hundred lines of TypeScript, checked against a demo catalogue
+      of {`${catalogue.length}`} products for a fictional distributor. Nothing you type leaves your device. The order desks we build
+      for clients use a language model for the reading step, keep the same review queue, and post to Tally, Zoho Books
+      or ERPNext.
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .desk-fig {
+    margin: 0;
+  }
+  .desk {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--radius-l);
+    padding: clamp(16px, 2.4vw, 28px);
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      0 30px 60px -40px rgb(13 14 16 / 0.35);
+  }
+
+  .desk-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    margin-bottom: clamp(16px, 2vw, 24px);
+  }
+  .desk-id {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+  }
+  .desk-mark {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--signal);
+    box-shadow: 0 0 0 4px rgb(232 72 28 / 0.18);
+  }
+  h2 {
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .desk-tag {
+    font-size: 0.74rem;
+    color: var(--ink-3);
+  }
+  .samples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sample {
+    height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.7);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    font-size: 0.86rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .sample:hover {
+    background: #fff;
+  }
+  .sample.on {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: none;
+  }
+
+  .desk-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr) minmax(0, 1.45fr);
+    gap: clamp(14px, 2vw, 24px);
+    align-items: stretch;
+  }
+
+  .pane {
+    --g-tint: 247 246 242;
+    --g-alpha: 0.72;
+    --g-blur: 6px;
+    --g-radius: 22px;
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 18px;
+  }
+  .pane-k {
+    font-size: 0.72rem;
+    color: var(--ink-3);
+  }
+  textarea {
+    width: 100%;
+    min-height: 210px;
+    padding: 14px;
+    border: 0;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      0 1px 2px rgb(13 14 16 / 0.05);
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    line-height: 1.55;
+    resize: vertical;
+  }
+  textarea:focus {
+    outline: none;
+    box-shadow:
+      inset 0 0 0 1.5px var(--ink),
+      0 0 0 4px rgb(13 14 16 / 0.07);
+  }
+  .pane-hint {
+    font-size: 0.8rem;
+    color: var(--ink-3);
+  }
+  .cat {
+    display: grid;
+    gap: 8px;
+    margin-top: 6px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .cat ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .cat li {
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.6);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: 0.72rem;
+    color: var(--ink-2);
+  }
+  .stages :global(.st-sum) {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding: 12px 0 0 34px;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-3);
+  }
+  .stages :global(.st-sum span:last-child) {
+    color: var(--ink);
+  }
+
+  /* pipeline */
+  .pane-mid {
+    --g-alpha: 0.6;
+  }
+  .stages {
+    list-style: none;
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 2px;
+  }
+  .stages::before {
+    content: '';
+    position: absolute;
+    left: 11px;
+    top: 24px;
+    bottom: 64px;
+    width: 1.5px;
+    background: rgb(13 14 16 / 0.25);
+  }
+  .stages :global(li) {
+    position: relative;
+    display: grid;
+    grid-template-columns: 24px 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 2px 10px;
+    padding: 10px 12px 10px 0;
+  }
+  .stages :global(.st-node) {
+    grid-row: span 2;
+    align-self: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1.5px rgb(13 14 16 / 0.4);
+    transition:
+      background-color 0.3s,
+      box-shadow 0.3s,
+      transform 0.4s var(--ease-spring);
+  }
+  .stages :global(.st-name) {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .stages :global(.st-ms) {
+    grid-column: 3;
+    grid-row: 1;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--ink-3);
+    align-self: center;
+  }
+  .stages :global(.st-note) {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    font-size: 0.8rem;
+    color: var(--ink-3);
+    line-height: 1.35;
+  }
+  .stages :global(li.lit .st-node) {
+    background: var(--ink);
+    box-shadow:
+      inset 0 0 0 7px var(--ink),
+      inset 0 0 0 24px var(--paper);
+  }
+  .stages :global(li.lit.warn .st-node) {
+    background: var(--signal);
+    box-shadow:
+      inset 0 0 0 7px var(--signal),
+      inset 0 0 0 24px #fff;
+  }
+  .stages :global(li.lit.warn .st-note) {
+    color: var(--signal-ink);
+  }
+  :global(.js) .stages[data-ready] :global(li:not(.lit)) {
+    opacity: 0.45;
+  }
+
+  /* output */
+  .out {
+    display: grid;
+    gap: 14px;
+    transition: opacity 0.35s var(--ease);
+  }
+  .out.is-busy {
+    opacity: 0.35;
+  }
+  .out :global(.so-head) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+  }
+  .out :global(.so-head div) {
+    display: grid;
+  }
+  .out :global(.k) {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--ink-3);
+  }
+  .out :global(.so-head b) {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .out :global(.so-table-wrap) {
+    overflow-x: auto;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .out :global(.so-table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  .out :global(th) {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 0.66rem;
+    color: var(--ink-3);
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .out :global(td) {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .out :global(tr:last-child td) {
+    border-bottom: 0;
+  }
+  .out :global(.num) {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .out :global(td b) {
+    display: block;
+    font-weight: 550;
+  }
+  .out :global(.sku),
+  .out :global(.u) {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--ink-3);
+  }
+  .out :global(tr.rev td) {
+    background: rgb(232 72 28 / 0.07);
+  }
+  .out :global(.flag) {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: var(--signal);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+  }
+  .out :global(.raw) {
+    font-weight: 550;
+    margin-right: 8px;
+  }
+  .out :global(.hint) {
+    color: var(--signal-ink);
+  }
+  .out :global(.empty) {
+    color: var(--ink-3);
+    text-align: center;
+    padding: 18px;
+  }
+  .out :global(.so-total) {
+    display: grid;
+    justify-content: end;
+    gap: 4px;
+    margin: 0;
+  }
+  .out :global(.so-total div) {
+    display: grid;
+    grid-template-columns: 90px 110px;
+    font-size: 0.86rem;
+  }
+  .out :global(.so-total dt) {
+    color: var(--ink-3);
+  }
+  .out :global(.so-total dd) {
+    margin: 0;
+    text-align: right;
+  }
+  .out :global(.so-total .grand) {
+    padding-top: 6px;
+    border-top: 1px solid var(--line-2);
+    font-weight: 650;
+    font-size: 1rem;
+  }
+  .out :global(.so-total .grand dt) {
+    color: var(--ink);
+  }
+  .out :global(.reply) {
+    display: grid;
+    gap: 6px;
+  }
+  .out :global(.reply p) {
+    justify-self: start;
+    max-width: 92%;
+    padding: 10px 13px;
+    border-radius: 14px 14px 14px 4px;
+    background: #dcf3e4;
+    box-shadow: inset 0 0 0 1px rgb(22 120 60 / 0.15);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  .desk-cap {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 6px var(--gutter);
+    margin-top: 16px;
+    font-size: 0.86rem;
+    color: var(--ink-3);
+    max-width: 980px;
+  }
+  .desk-cap .mono {
+    font-size: 0.74rem;
+    color: var(--ink);
+    padding-top: 0.15em;
+  }
+
+  @media (max-width: 1100px) {
+    .desk-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    }
+    .pane-out {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 720px) {
+    .desk-grid {
+      grid-template-columns: 1fr;
+    }
+    .desk-cap {
+      grid-template-columns: 1fr;
+    }
+    .out :global(th:nth-child(4)),
+    .out :global(td:nth-child(4)) {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { processOrder, renderOutput, renderStages, samples } from '../scripts/order-desk';
+
+  const desk = document.querySelector<HTMLElement>('[data-desk]');
+  if (desk) {
+    const input = desk.querySelector<HTMLTextAreaElement>('[data-input]')!;
+    const stages = desk.querySelector<HTMLElement>('[data-stages]')!;
+    const output = desk.querySelector<HTMLElement>('[data-output]')!;
+    const buttons = Array.from(desk.querySelectorAll<HTMLButtonElement>('[data-sample]'));
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timers: number[] = [];
+
+    const run = (animate: boolean) => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      const result = processOrder(input.value);
+      stages.innerHTML = renderStages(result);
+      stages.dataset.ready = '';
+      const items = Array.from(stages.querySelectorAll('li'));
+      if (!animate || reduce) {
+        items.forEach((li) => li.classList.add('lit'));
+        output.innerHTML = renderOutput(result);
+        output.classList.remove('is-busy');
+        return;
+      }
+      output.classList.add('is-busy');
+      items.forEach((li, i) => timers.push(window.setTimeout(() => li.classList.add('lit'), 140 + i * 170)));
+      timers.push(
+        window.setTimeout(() => {
+          output.innerHTML = renderOutput(result);
+          output.classList.remove('is-busy');
+        }, 140 + items.length * 170),
+      );
+    };
+
+    buttons.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const s = samples.find((x) => x.id === btn.dataset.sample);
+        if (!s) return;
+        input.value = s.text;
+        buttons.forEach((b) => {
+          b.classList.toggle('on', b === btn);
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        run(true);
+      }),
+    );
+
+    let debounce = 0;
+    input.addEventListener('input', () => {
+      buttons.forEach((b) => {
+        b.classList.remove('on');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      clearTimeout(debounce);
+      debounce = window.setTimeout(() => run(true), 380);
+    });
+
+    // first run uses today's date; animate once the desk is on screen
+    run(false);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          run(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(desk);
+  }
+</script>
