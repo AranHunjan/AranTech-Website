@@ -27,16 +27,17 @@ const organization = {
   image: `${site}/og/default.jpg`,
   email: SITE.email,
   description: SITE.description,
+  areaServed: { '@type': 'Country', name: 'Canada' },
   ...(sameAs.length ? { sameAs } : {}),
   knowsAbout: [
-    'AI process automation',
+    'Business process automation',
     'Workflow automation',
     'Document processing',
-    'CRM development',
+    'CRM setup and development',
     'ERP implementation',
-    'Website development',
-    'Search engine optimisation',
-    'AI video generation',
+    'Small business website design',
+    'Search engine optimization',
+    'AI video production',
   ],
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
@@ -51,7 +52,7 @@ const organization = {
 const extra = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en-CA">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

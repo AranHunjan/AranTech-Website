@@ -9,10 +9,10 @@ export const SITE = {
   name: 'AranTech',
   url: 'https://arantech.example', // TODO: your real domain, e.g. https://arantech.in
   email: 'hello@arantech.example', // TODO: your real inbox
-  title: 'AranTech: AI Automation, CRM, ERP, Websites & Video',
+  title: 'AranTech: Software That Does the Busywork for Small Businesses',
   description:
-    'AranTech designs and builds AI process automation, CRMs, ERPs, websites and AI video for growing businesses: software shaped around how you already work.',
-  locale: 'en_IN',
+    'AranTech builds simple software for small businesses: automation for repetitive tasks, customer tracking (CRM), business systems (ERP), websites and AI video. Explained in plain English.',
+  locale: 'en_CA',
   social: {
     linkedin: '',
     instagram: '',
@@ -22,6 +22,7 @@ export const SITE = {
 } as const;
 
 export const NAV = [
+  { label: 'Start here', href: '/start/' },
   { label: 'Services', href: '/services/' },
   { label: 'Examples', href: '/examples/' },
   { label: 'About', href: '/about/' },

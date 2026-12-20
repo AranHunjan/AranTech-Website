@@ -1,0 +1,158 @@
+---
+import Icon from './Icon.astro';
+import { guideBySlug } from '../data/guides';
+
+const items = [
+  {
+    says: 'I type the same information into three different places.',
+    help: 'Software can copy it across for you, without typos.',
+    guide: 'what-is-automation',
+  },
+  {
+    says: 'Customer enquiries get lost or forgotten.',
+    help: 'One shared list for every lead, with reminders so nobody slips through.',
+    guide: 'what-is-a-crm',
+  },
+  {
+    says: 'I’m never quite sure what’s in stock.',
+    help: 'One system for stock, orders and invoices that always agrees with itself.',
+    guide: 'what-is-an-erp',
+  },
+  {
+    says: 'People can’t find us online, or our site is out of date.',
+    help: 'A fast, simple site that shows up in search and answers common questions.',
+    guide: 'do-i-need-a-new-website',
+  },
+  {
+    says: 'We need videos, but we can’t afford a film crew.',
+    help: 'AI tools can make product and promo videos from photos you already have.',
+    guide: 'what-is-ai-video',
+  },
+];
+---
+<ul class="sym" role="list">
+  {items.map((it, i) => {
+    const g = guideBySlug(it.guide)!;
+    return (
+      <li data-reveal style={`--d:${(i % 3) * 60}ms`}>
+        <a href={`/guides/${g.slug}/`} class="card">
+          <span class="q mono" aria-hidden="true">“</span>
+          <p class="says">{it.says}</p>
+          <p class="help">{it.help}</p>
+          <span class="read">
+            <span>{g.question}</span>
+            <span class="mono">2 min read</span>
+            <Icon name="arrow" />
+          </span>
+        </a>
+      </li>
+    );
+  })}
+  <li data-reveal style="--d:120ms">
+    <a href="/start/" class="card card-dark">
+      <span class="q mono" aria-hidden="true">?</span>
+      <p class="says">I don’t know what I need. I just know it’s too much.</p>
+      <p class="help">That’s the most common place to start. Pick what sounds like your week and we’ll point you in the right direction.</p>
+      <span class="read">
+        <span>Start here</span>
+        <span class="mono">1 min</span>
+        <Icon name="arrow" />
+      </span>
+    </a>
+  </li>
+</ul>
+
+<style>
+  .sym {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .card {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 12px;
+    height: 100%;
+    padding: 24px 24px 20px;
+    border-radius: var(--radius-m);
+    background: rgb(255 255 255 / 0.55);
+    box-shadow: inset 0 0 0 1px var(--line);
+    text-decoration: none;
+    transition:
+      background-color 0.3s,
+      transform 0.5s var(--ease),
+      box-shadow 0.3s;
+  }
+  .card:hover {
+    background: #fff;
+    transform: translateY(-3px);
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      0 18px 40px -24px rgb(13 14 16 / 0.3);
+  }
+  .q {
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--signal);
+  }
+  .says {
+    font-size: var(--step-1);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .help {
+    color: var(--ink-3);
+    font-size: 0.95rem;
+  }
+  .read {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 0.88rem;
+    font-weight: 550;
+  }
+  .read .mono {
+    font-size: 0.7rem;
+    font-weight: 400;
+    color: var(--ink-3);
+  }
+  .read :global(svg) {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.35s var(--ease-spring);
+  }
+  .card:hover .read :global(svg) {
+    transform: translateX(3px);
+  }
+  .card-dark {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: none;
+  }
+  .card-dark:hover {
+    background: #1d1f23;
+  }
+  .card-dark .help,
+  .card-dark .read .mono {
+    color: var(--night-ink-2);
+  }
+  .card-dark .read {
+    border-top-color: var(--night-line);
+  }
+  @media (max-width: 960px) {
+    .sym {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 600px) {
+    .sym {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

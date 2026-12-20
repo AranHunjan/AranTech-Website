@@ -17,12 +17,12 @@ const jsonLd = {
 const next = [
   { t: 'We reply', b: 'Usually within one working day, from the person who would build your project.' },
   { t: 'A 30-minute call', b: 'About the problem, not about us. No slides, no obligation.' },
-  { t: 'A written proposal', b: 'Scope, timeline and a fixed price for the pilot, so you can decide calmly.' },
+  { t: 'A written plan', b: 'What we’d build first, how long it takes and a fixed price, in plain English, so you can decide calmly.' },
 ];
 ---
 <Base
   title="Contact: Start a Project"
-  description="Tell AranTech what’s slowing your business down. We reply quickly, start with a free 30-minute call, and quote a fixed-scope pilot."
+  description="Tell AranTech what’s slowing your business down. No tech knowledge needed: we reply quickly, start with a free 30-minute call, and explain everything in plain English."
   jsonLd={jsonLd}
 >
   <section class="contact container" aria-labelledby="contact-title">
@@ -66,23 +66,23 @@ const next = [
           <input name="reach" autocomplete="email" required />
         </label>
         <fieldset>
-          <legend>What’s it about?</legend>
+          <legend>What’s it about? Pick any, or “Not sure yet”.</legend>
           <div class="opts">
             {services.map((s) => (
               <label class="opt">
-                <input type="checkbox" name="service" value={s.name} data-slug={s.slug} />
-                <span>{s.name}</span>
+                <input type="checkbox" name="service" value={s.chip} data-slug={s.slug} />
+                <span>{s.chip}</span>
               </label>
             ))}
             <label class="opt">
-              <input type="checkbox" name="service" value="Something else" />
-              <span>Something else</span>
+              <input type="checkbox" name="service" value="Not sure yet" data-slug="not-sure" />
+              <span>Not sure yet</span>
             </label>
           </div>
         </fieldset>
         <label>
           <span>The task you’re tired of</span>
-          <textarea name="task" rows="5" placeholder="e.g. We get 60 orders a day on WhatsApp and two people type them into Tally." required></textarea>
+          <textarea name="task" rows="5" placeholder="e.g. We get about 40 orders a day by email and text, and two people type them into QuickBooks." required></textarea>
         </label>
         <label>
           <span>When would you like to start?</span>
@@ -131,7 +131,7 @@ const next = [
     border-bottom: 1px solid var(--line-2);
   }
   .next .mono {
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     color: var(--ink-3);
     padding-top: 0.3em;
   }

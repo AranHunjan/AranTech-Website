@@ -18,9 +18,13 @@ const mono = font('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-norma
 
 // Read service data without a TS toolchain: pull slug/name/headline out of the source.
 const src = readFileSync(join(root, 'src/data/services.ts'), 'utf8');
-const services = [...src.matchAll(/slug: '([^']+)',\s*index: '(\d+)',\s*name: '([^']+)',\s*headline: '([^']+)'/g)].map(
-  ([, slug, index, name, headline]) => ({ slug, index, name, headline }),
-);
+const services = src
+  .split(/\n  \{\n/)
+  .map((block) => {
+    const get = (k) => block.match(new RegExp(`(?:^|\\n)\\s*${k}: '([^']+)'`))?.[1];
+    return { slug: get('slug'), index: get('index'), name: get('name'), headline: get('headline') };
+  })
+  .filter((s) => s.slug && s.index && s.headline);
 
 const logo = readFileSync(join(root, 'public/favicon.svg'), 'utf8');
 
@@ -83,10 +87,10 @@ h1{font-size:${title.length > 60 ? 54 : title.length > 46 ? 62 : 72}px;line-heig
 </body></html>`;
 
 const jobs = [
-  { file: 'default', kicker: 'Software engineering for operations', title: 'Order desks, CRMs and ERPs, engineered for businesses that have outgrown spreadsheets.', seed: 11 },
+  { file: 'default', kicker: 'Software for small businesses', title: 'Let software do the busywork.', seed: 11 },
   ...services.map((s, i) => ({
     file: s.slug,
-    kicker: `Service ${s.index} · ${s.name}`,
+    kicker: s.name,
     title: s.headline,
     seed: 20 + i * 7,
   })),

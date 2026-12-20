@@ -3,72 +3,68 @@ import type { QA, Step } from './services';
 export const process: (Step & { when: string })[] = [
   {
     when: 'Day 1',
-    title: 'A call, not a pitch',
-    body: 'Thirty minutes about what’s slowing you down. If we’re not the right fit, we’ll say so and suggest who is.',
+    title: 'A friendly call',
+    body: 'Thirty minutes about what’s eating your time. No jargon, no sales pitch. If we’re not the right fit, we’ll say so and suggest who is.',
   },
   {
     when: 'Week 1',
-    title: 'Walkthrough',
-    body: 'We sit with the people who do the work: screen shares, spreadsheets, WhatsApp groups. Then we write up what actually happens.',
+    title: 'We see how you work',
+    body: 'We look at how things really get done today: the emails, the spreadsheets, the workarounds. Then we write it up in plain English.',
   },
   {
     when: 'Weeks 2–6',
-    title: 'A fixed-scope pilot',
-    body: 'One workflow or module, built end to end and running in production. Scope and price are agreed before we start.',
+    title: 'A small first project',
+    body: 'One task or one system, built and working in your business. You know exactly what it covers and what it costs before we start.',
   },
   {
     when: 'After',
-    title: 'Expand or hand over',
-    body: 'Once the pilot proves itself, we take on the next piece, or hand everything over with documentation, training and the source code.',
+    title: 'Grow it, or take it from here',
+    body: 'If the first project pays off, we tackle the next one. Or we hand everything over with training and instructions.',
   },
 ];
 
 export const principles: { title: string; body: string }[] = [
   {
     title: 'If a spreadsheet is enough, we’ll tell you.',
-    body: 'Not every problem needs software, and very few need AI. We would rather lose a project than sell you one you don’t need.',
+    body: 'Not every problem needs new software, and very few need AI. We’d rather lose a project than sell you one you don’t need.',
   },
   {
     title: 'You own everything we build.',
-    body: 'Code, data, accounts and documentation sit in your name from the first day. No lock-in, no hostage hosting.',
+    body: 'The software, your data, the accounts and the instructions are in your name from day one.',
   },
   {
-    title: 'AI where it helps. Plain rules where they’re cheaper.',
-    body: 'Language models are good at reading messy input. They’re wasteful for arithmetic and lookups, so we don’t use them there.',
+    title: 'AI where it helps. Simple rules where they’re cheaper.',
+    body: 'AI is great at reading messy messages. It’s wasteful for adding up numbers, so we don’t use it there.',
   },
   {
     title: 'A person signs off on anything that matters.',
-    body: 'Money, customers and compliance get a human check. The software does the legwork and people make the calls.',
+    body: 'Money, customers and anything legal get a human check. The software does the legwork and people make the decisions.',
   },
 ];
 
 export const homeFaqs: QA[] = [
   {
-    q: 'What kind of businesses do you work with?',
-    a: 'Mostly growing businesses with a real operation behind them: distributors, manufacturers, clinics, institutes, agencies and D2C brands. Usually somewhere between ten and a few hundred people.',
+    q: 'I’m not technical. Is that a problem?',
+    a: 'Not at all. Most business owners aren’t, and you don’t need to be. We explain everything in plain English, show you working software early, and train your team on it.',
   },
   {
-    q: 'How much does a project cost?',
-    a: 'It depends on scope, so we quote after the walkthrough rather than guessing. Most work starts as a fixed-price pilot, which means you know the full cost before anything is built.',
+    q: 'How much does it cost?',
+    a: 'It depends on what you need, so we quote after we’ve seen how you work rather than guessing. Most work starts with a small first project with a fixed price, so you know the full cost before anything is built.',
   },
   {
     q: 'How long does it take?',
-    a: 'A first automation or website is typically live in three to six weeks. ERP rollouts take longer but are phased, so something useful goes live early.',
+    a: 'A first automation or website is usually up and running in three to six weeks. Bigger systems take longer, but we set them up in stages so something useful is working early.',
   },
   {
-    q: 'Can you work with the software we already use?',
-    a: 'Almost always. Tally, Zoho, Google Workspace, Microsoft 365, Shopify, WhatsApp and most tools with an API can be connected. Replacing what works is a last resort.',
+    q: 'Will it work with the software we already use?',
+    a: 'Almost always. QuickBooks, Xero, Shopify, Square, Stripe, Google Workspace, Microsoft 365 and most other business tools can be connected. Replacing what works is a last resort.',
   },
   {
-    q: 'Is our data safe with AI tools?',
-    a: 'We use business-tier model APIs that don’t train on your data, keep records in your own cloud accounts where possible, and can run open-source models on your servers for sensitive work.',
+    q: 'Is our information safe?',
+    a: 'We use business versions of AI tools that don’t learn from your data, keep your records in your own accounts where possible, and can host everything in Canadian data centres when you need that.',
   },
   {
-    q: 'Do you use AI to do the work itself?',
-    a: 'Yes, openly. AI drafts code, tests, copy and documentation, and people review every change. That’s how a small team delivers across automation, CRM, ERP, web and video.',
-  },
-  {
-    q: 'What happens after launch?',
-    a: 'You can run it yourselves with the documentation and training we provide, or keep us on a monthly support plan for fixes, monitoring and small improvements.',
+    q: 'What happens after it’s built?',
+    a: 'You can run it yourselves with the training and instructions we provide, or keep us on a monthly plan for fixes, check-ups and small improvements.',
   },
 ];

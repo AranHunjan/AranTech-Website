@@ -12,7 +12,7 @@ const first = processOrder(samples[0].text);
       <div class="desk-id">
         <span class="desk-mark" aria-hidden="true"></span>
         <h2 id="desk-title">Order desk</h2>
-        <span class="desk-tag mono">live demo · runs in your browser</span>
+        <span class="desk-tag mono">a working demo you can type in</span>
       </div>
       <div class="samples" role="group" aria-label="Sample messages">
         {samples.map((s, i) => (
@@ -25,9 +25,9 @@ const first = processOrder(samples[0].text);
 
     <div class="desk-grid">
       <div class="pane pane-in glass" data-liquid data-bezel="18">
-        <label class="pane-k mono" for="desk-input">01 · Incoming message</label>
+        <label class="pane-k mono" for="desk-input">1 · The customer’s message</label>
         <textarea id="desk-input" data-input spellcheck="false" rows="7">{samples[0].text}</textarea>
-        <p class="pane-hint">Edit it, or write your own. Try a typo, a Hindi number, or something we don’t stock.</p>
+        <p class="pane-hint">Edit it, or write your own. Try a typo, “a couple of cases”, or something the supplier doesn’t sell.</p>
         <div class="cat">
           <p class="pane-k mono">In the demo catalogue</p>
           <ul role="list">{catalogue.map((c) => <li>{c.name.replace(/\s*\(.*\)/, '')}</li>)}</ul>
@@ -35,12 +35,12 @@ const first = processOrder(samples[0].text);
       </div>
 
       <div class="pane pane-mid glass" data-liquid data-bezel="18">
-        <p class="pane-k mono">Pipeline</p>
+        <p class="pane-k mono">What the software does</p>
         <ol class="stages" data-stages aria-label="Processing steps" set:html={renderStages(first)} />
       </div>
 
       <div class="pane pane-out glass" data-liquid data-bezel="18">
-        <p class="pane-k mono">02 · Sales order, drafted</p>
+        <p class="pane-k mono">2 · Typed up for you</p>
         <div class="out" data-output aria-live="polite" set:html={renderOutput(first)} />
       </div>
     </div>
@@ -48,10 +48,9 @@ const first = processOrder(samples[0].text);
   <figcaption class="desk-cap">
     <span class="mono">How this works</span>
     <span>
-      A rule-based reader with fuzzy matching, a few hundred lines of TypeScript, checked against a demo catalogue
-      of {`${catalogue.length}`} products for a fictional distributor. Nothing you type leaves your device. The order desks we build
-      for clients use a language model for the reading step, keep the same review queue, and post to Tally, Zoho Books
-      or ERPNext.
+      This demo pretends to be a café supplier in Ontario. It checks your message against a made-up list of {catalogue.length} products and adds HST (basic groceries are tax-free). It runs on your own device, and
+      nothing you type is sent anywhere. The versions we build for clients use AI to read messier messages, keep the
+      same “ask a person” step, and send the finished order straight into QuickBooks, Xero or your inventory system.
     </span>
   </figcaption>
 </figure>
@@ -98,7 +97,7 @@ const first = processOrder(samples[0].text);
     white-space: nowrap;
   }
   .desk-tag {
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     color: var(--ink-3);
   }
   .samples {
@@ -147,7 +146,7 @@ const first = processOrder(samples[0].text);
     padding: 18px;
   }
   .pane-k {
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     color: var(--ink-3);
   }
   textarea {
@@ -193,7 +192,7 @@ const first = processOrder(samples[0].text);
     border-radius: 99px;
     background: rgb(255 255 255 / 0.6);
     box-shadow: inset 0 0 0 1px var(--line);
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     color: var(--ink-2);
   }
   .stages :global(.st-sum) {
@@ -203,7 +202,7 @@ const first = processOrder(samples[0].text);
     padding: 12px 0 0 34px;
     border-top: 1px solid var(--line);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     color: var(--ink-3);
   }
   .stages :global(.st-sum span:last-child) {
@@ -260,7 +259,7 @@ const first = processOrder(samples[0].text);
     grid-row: 1;
     white-space: nowrap;
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.76rem;
     color: var(--ink-3);
     align-self: center;
   }
@@ -309,7 +308,7 @@ const first = processOrder(samples[0].text);
   }
   .out :global(.k) {
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.76rem;
     color: var(--ink-3);
   }
   .out :global(.so-head b) {
@@ -331,7 +330,7 @@ const first = processOrder(samples[0].text);
     text-align: left;
     font-family: var(--font-mono);
     font-weight: 400;
-    font-size: 0.66rem;
+    font-size: 0.76rem;
     color: var(--ink-3);
     padding: 9px 10px;
     border-bottom: 1px solid var(--line);
@@ -355,7 +354,7 @@ const first = processOrder(samples[0].text);
   .out :global(.sku),
   .out :global(.u) {
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: 0.76rem;
     color: var(--ink-3);
   }
   .out :global(tr.rev td) {
@@ -369,7 +368,7 @@ const first = processOrder(samples[0].text);
     background: var(--signal);
     color: #fff;
     font-family: var(--font-mono);
-    font-size: 0.64rem;
+    font-size: 0.76rem;
   }
   .out :global(.raw) {
     font-weight: 550;
@@ -435,7 +434,7 @@ const first = processOrder(samples[0].text);
     max-width: 980px;
   }
   .desk-cap .mono {
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     color: var(--ink);
     padding-top: 0.15em;
   }
@@ -457,6 +456,12 @@ const first = processOrder(samples[0].text);
     }
     .out :global(th:nth-child(4)),
     .out :global(td:nth-child(4)) {
+      display: none;
+    }
+  }
+  @media (max-width: 480px) {
+    .out :global(th:nth-child(3)),
+    .out :global(td:nth-child(3)) {
       display: none;
     }
   }

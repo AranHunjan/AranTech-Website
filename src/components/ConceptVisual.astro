@@ -15,18 +15,18 @@ const { type, class: className = '', size = 'md' } = Astro.props;
 const seeds = { flow: 3, pipeline: 8, stock: 13, chat: 21, frames: 34 } as const;
 
 const kanban = [
-  { col: 'New', items: [['Aditi S.', 'IG'], ['Rohan M.', 'Web'], ['Farah K.', 'Google']] },
-  { col: 'Contacted', items: [['Meera J.', 'Walk-in'], ['Dev P.', 'IG']] },
-  { col: 'Visit booked', items: [['Kabir T.', 'Google'], ['Isha R.', 'Web']] },
-  { col: 'Enrolled', items: [['Arjun N.', 'IG']] },
+  { col: 'New', items: [['Sarah L.', 'Web'], ['Tom B.', 'Google'], ['Chloé R.', 'Phone']] },
+  { col: 'Quoted', items: [['Marc D.', 'Referral'], ['Jenna K.', 'Web']] },
+  { col: 'Site visit', items: [['Liam O.', 'Google'], ['Ava S.', 'Web']] },
+  { col: 'Won', items: [['Noah P.', 'Referral']] },
 ];
 
 const stock = [
-  { name: 'MS sheet 2 mm', level: 78 },
-  { name: 'Bolts M8', level: 56 },
-  { name: 'Primer, grey', level: 22, low: true },
-  { name: 'Hinge 100 mm', level: 64 },
-  { name: 'Welding rod', level: 41 },
+  { name: 'Maple plywood', level: 78 },
+  { name: 'Hinges', level: 56 },
+  { name: 'Primer, white', level: 22, low: true },
+  { name: 'Drawer slides', level: 64 },
+  { name: 'Edge banding', level: 41 },
 ];
 ---
 <div class:list={['cv', `cv-${type}`, `cv-${size}`, className]} aria-hidden="true">
@@ -35,9 +35,9 @@ const stock = [
   {type === 'flow' && (
     <div class="flow">
       {[
-        ['PO-4471.pdf', 'Read · 6 fields'],
-        ['SO-2291', 'Sales order created'],
-        ['INV-0918', 'GST invoice drafted'],
+        ['Order email', 'Read · 3 items found'],
+        ['SO-2291', 'Order created'],
+        ['INV-0918', 'Invoice ready, HST added'],
       ].map(([a, b], i) => (
         <div class="node glass" style={`--i:${i}`}>
           <span class="node-ix mono">{String(i + 1).padStart(2, '0')}</span>
@@ -45,7 +45,7 @@ const stock = [
           <span class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 5" /></svg></span>
         </div>
       ))}
-      <div class="pill glass"><i></i>WhatsApp sent to customer</div>
+      <div class="pill glass"><i></i>Confirmation sent to customer</div>
     </div>
   )}
 
@@ -76,23 +76,23 @@ const stock = [
           </div>
         ))}
       </div>
-      <div class="stock-alert mono"><i></i>Purchase request PR-112 raised for primer</div>
+      <div class="stock-alert mono"><i></i>Reorder request created for primer</div>
     </div>
   )}
 
   {type === 'chat' && (
     <div class="chat glass">
       <div class="chat-h"><span class="dot"></span><b>Clinic assistant</b><span class="mono">online</span></div>
-      <p class="msg me">Is Dr. Rao in on Saturday?</p>
-      <p class="msg bot">Yes, 10 am to 1 pm. Would you like me to book a slot? 11:00 and 11:30 are free.</p>
-      <div class="slots"><span>11:00</span><span>11:30</span><span>Talk to the desk</span></div>
+      <p class="msg me">Is Alex working on Saturday?</p>
+      <p class="msg bot">Yes, 9 am to 1 pm. Want me to book you in? 10:00 and 10:30 are open.</p>
+      <div class="slots"><span>10:00</span><span>10:30</span><span>Talk to the front desk</span></div>
     </div>
   )}
 
   {type === 'frames' && (
     <div class="frames">
       {[
-        ['9:16', 'HI · 0:15', 'tall'],
+        ['9:16', 'FR · 0:15', 'tall'],
         ['1:1', 'EN · 0:10', 'square'],
         ['16:9', 'EN · 0:30', 'wide'],
       ].map(([ratio, meta, cls]) => (

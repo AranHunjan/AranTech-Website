@@ -7,6 +7,7 @@ export default defineConfig({
   site: SITE.url,
   trailingSlash: 'always',
   integrations: [sitemap()],
+  redirects: { '/guides': '/start/' },
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   build: { inlineStylesheets: 'always' },
 });

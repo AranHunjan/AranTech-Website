@@ -12,20 +12,21 @@ const socialLabel: Record<string, string> = { linkedin: 'LinkedIn', instagram: '
     <div class="top">
       <div class="brandblock">
         <a href="/" class="brand" aria-label="AranTech, home"><Logo size={30} /><span>AranTech</span></a>
-        <p>Automation, CRMs, ERPs, websites and video for businesses that would rather be doing business.</p>
+        <p>Simple software for small businesses that would rather be doing business than admin.</p>
         <a class="mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
       </div>
       <nav class="cols" aria-label="Footer">
         <div>
           <h2 class="label no-rule">Services</h2>
           <ul role="list">
-            {services.map((s) => <li><a href={`/services/${s.slug}/`}>{s.name}</a></li>)}
+            {services.map((s) => <li><a href={`/services/${s.slug}/`}>{s.chip}</a></li>)}
             <li><a href="/services/#capabilities">Everything else</a></li>
           </ul>
         </div>
         <div>
           <h2 class="label no-rule">Studio</h2>
           <ul role="list">
+            <li><a href="/start/">Start here</a></li>
             <li><a href="/examples/">Worked examples</a></li>
             <li><a href="/about/">About</a></li>
             <li><a href="/about/#how-we-use-ai">How we use AI</a></li>

@@ -1,0 +1,401 @@
+---
+import Base from '../../layouts/Base.astro';
+import Schematic from '../../components/Schematic.astro';
+import CTA from '../../components/CTA.astro';
+import Icon from '../../components/Icon.astro';
+import { guides, type Guide } from '../../data/guides';
+import { serviceBySlug } from '../../data/services';
+import { SITE } from '../../config';
+
+export function getStaticPaths() {
+  return guides.map((guide) => ({ params: { slug: guide.slug }, props: { guide } }));
+}
+
+const { guide } = Astro.props as { guide: Guide };
+const service = serviceBySlug(guide.service)!;
+const others = guides.filter((g) => g.slug !== guide.slug);
+const site = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
+const url = `${site}/guides/${guide.slug}/`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.question,
+    description: guide.seoDescription,
+    url,
+    inLanguage: 'en-CA',
+    author: { '@id': `${site}/#organization` },
+    publisher: { '@id': `${site}/#organization` },
+    about: guide.words.map((w) => ({ '@type': 'DefinedTerm', name: w.term, description: w.meaning })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+      { '@type': 'ListItem', position: 2, name: 'Start here', item: `${site}/start/` },
+      { '@type': 'ListItem', position: 3, name: guide.question, item: url },
+    ],
+  },
+];
+---
+<Base title={guide.seoTitle} description={guide.seoDescription} type="article" jsonLd={jsonLd}>
+  <article>
+    <header class="g-hero container">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <ol role="list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/start/">Start here</a></li>
+          <li><span aria-current="page">Guide</span></li>
+        </ol>
+      </nav>
+      <p class="label"><b>Plain-English guide</b> 2 minute read</p>
+      <h1>{guide.question}</h1>
+      <p class="answer">{guide.answer}</p>
+    </header>
+
+    <div class="container chunks">
+      <section class="chunk wide" aria-labelledby="c-plain">
+        <h2 id="c-plain" class="ck mono">In plain English</h2>
+        <p class="big">{guide.plain}</p>
+      </section>
+
+      <section class="chunk" aria-labelledby="c-yes">
+        <h2 id="c-yes" class="ck mono">You might need this if…</h2>
+        <ul class="ticks" role="list">
+          {guide.signs.map((s) => <li><span class="tk yes" aria-hidden="true"><Icon name="check" /></span>{s}</li>)}
+        </ul>
+      </section>
+
+      <section class="chunk" aria-labelledby="c-no">
+        <h2 id="c-no" class="ck mono">You probably don’t need it yet if…</h2>
+        <ul class="ticks" role="list">
+          {guide.notYet.map((s) => <li><span class="tk no" aria-hidden="true"></span>{s}</li>)}
+        </ul>
+        <p class="note">That’s fine. We’d rather tell you that than sell you something you don’t need.</p>
+      </section>
+
+      <section class="chunk wide" aria-labelledby="c-day">
+        <h2 id="c-day" class="ck mono">What it looks like day to day</h2>
+        <div class="ba">
+          <div class="b">
+            <span class="ba-k mono">Before</span>
+            <p>{guide.before}</p>
+          </div>
+          <div class="a">
+            <Schematic seed={guide.slug.length * 3} wires={5} animate={false} showTags={false} />
+            <div class="a-pane glass" data-liquid data-bezel="16">
+              <span class="ba-k mono">After</span>
+              <p>{guide.after}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="chunk wide" aria-labelledby="c-words">
+        <h2 id="c-words" class="ck mono">Words you might hear</h2>
+        <dl class="words">
+          {guide.words.map((w) => (
+            <div>
+              <dt>{w.term}</dt>
+              <dd>{w.meaning}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section class="chunk wide next" aria-labelledby="c-takes">
+        <div>
+          <h2 id="c-takes" class="ck mono">What it takes</h2>
+          <p class="big">{guide.effort}</p>
+        </div>
+        <div class="next-box">
+          <p class="next-k">Sounds like you?</p>
+          <a class="btn btn-ink" href={`/services/${service.slug}/`}>See how we do it <Icon name="arrow" /></a>
+          <a class="btn btn-ghost" href={`/contact/?service=${service.slug}`}>Ask us a question</a>
+        </div>
+      </section>
+    </div>
+  </article>
+
+  <nav class="container more" aria-labelledby="more-title">
+    <p class="label"><b id="more-title">Other guides</b></p>
+    <ul role="list">
+      {others.map((g) => (
+        <li>
+          <a href={`/guides/${g.slug}/`}>
+            <span>{g.question}</span>
+            <Icon name="arrow-up-right" />
+          </a>
+        </li>
+      ))}
+      <li>
+        <a href="/start/" class="dark">
+          <span>Still not sure? Start here</span>
+          <Icon name="arrow-up-right" />
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <CTA title="Questions? Ask a person." body="A short call, in plain English. If software won’t help, we’ll tell you." />
+</Base>
+
+<style>
+  .g-hero {
+    padding-top: clamp(130px, 15vw, 190px);
+    padding-bottom: clamp(40px, 5vw, 64px);
+  }
+  .crumbs ol {
+    list-style: none;
+    display: flex;
+    gap: 8px;
+    font-size: 0.76rem;
+    color: var(--ink-3);
+    margin-bottom: 28px;
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 8px;
+    color: var(--ink-4);
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .label b {
+    margin-right: 6px;
+  }
+  h1 {
+    margin-top: 26px;
+    font-size: var(--step-5);
+    letter-spacing: -0.048em;
+    line-height: 0.98;
+    max-width: 16ch;
+  }
+  .answer {
+    margin-top: 28px;
+    max-width: 34ch;
+    font-size: var(--step-2);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--ink-2);
+  }
+
+  .chunks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding-bottom: clamp(72px, 9vw, 120px);
+  }
+  .chunk {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    padding: clamp(22px, 3vw, 34px);
+    border-radius: var(--radius-m);
+    background: rgb(255 255 255 / 0.55);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .chunk.wide {
+    grid-column: 1 / -1;
+  }
+  .ck {
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--ink-3);
+  }
+  .big {
+    font-size: var(--step-1);
+    line-height: 1.45;
+    max-width: 60ch;
+  }
+  .ticks {
+    list-style: none;
+    display: grid;
+    gap: 12px;
+  }
+  .ticks li {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 10px;
+    align-items: start;
+    line-height: 1.45;
+  }
+  .tk {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    border-radius: 50%;
+  }
+  .tk.yes {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .tk.yes :global(svg) {
+    width: 12px;
+    height: 12px;
+  }
+  .tk.no {
+    box-shadow: inset 0 0 0 1.5px var(--ink-4);
+    position: relative;
+  }
+  .tk.no::after {
+    content: '';
+    width: 9px;
+    height: 1.5px;
+    background: var(--ink-3);
+  }
+  .note {
+    font-size: 0.9rem;
+    color: var(--ink-3);
+  }
+
+  .ba {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .b,
+  .a {
+    position: relative;
+    border-radius: 16px;
+    min-height: 200px;
+  }
+  .b {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 22px;
+    background: var(--paper-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .a {
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+  }
+  .a-pane {
+    --g-tint: 247 246 242;
+    --g-alpha: 0.78;
+    --g-blur: 5px;
+    --g-radius: 14px;
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    padding: 18px;
+  }
+  .ba-k {
+    font-size: 0.76rem;
+    color: var(--ink-3);
+  }
+  .a .ba-k {
+    color: var(--signal-ink);
+  }
+  .ba p {
+    line-height: 1.5;
+  }
+
+  .words {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+  }
+  .words div {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ink);
+  }
+  dt {
+    font-weight: 650;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+  }
+  dd {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: 0.95rem;
+  }
+
+  .next {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 24px var(--gutter);
+  }
+  .next > div:first-child {
+    display: grid;
+    gap: 16px;
+  }
+  .next-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .next-k {
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .more {
+    padding-bottom: var(--section);
+  }
+  .more ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .more a {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 16px;
+    min-height: 110px;
+    padding: 18px;
+    border-radius: var(--radius-m);
+    background: rgb(255 255 255 / 0.5);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-weight: 600;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-decoration: none;
+    transition:
+      background-color 0.3s,
+      transform 0.5s var(--ease);
+  }
+  .more a:hover {
+    background: #fff;
+    transform: translateY(-3px);
+  }
+  .more a.dark {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .more a :global(svg) {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (max-width: 860px) {
+    .chunks,
+    .ba,
+    .next {
+      grid-template-columns: 1fr;
+    }
+    .words {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -7,6 +7,7 @@ import CTA from '../../components/CTA.astro';
 import Icon from '../../components/Icon.astro';
 import { services, type Service } from '../../data/services';
 import { exampleBySlug } from '../../data/examples';
+import { guideBySlug } from '../../data/guides';
 import { SITE } from '../../config';
 
 export function getStaticPaths() {
@@ -15,6 +16,7 @@ export function getStaticPaths() {
 
 const { service } = Astro.props as { service: Service };
 const example = exampleBySlug(service.example);
+const guide = guideBySlug(service.guide);
 const others = services.filter((s) => s.slug !== service.slug);
 const site = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
 const url = `${site}/services/${service.slug}/`;
@@ -29,7 +31,7 @@ const jsonLd = [
     description: service.seoDescription,
     url,
     provider: { '@id': `${site}/#organization` },
-    areaServed: 'Worldwide',
+    areaServed: { '@type': 'Country', name: 'Canada' },
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: `${service.name}: what we build`,
@@ -65,11 +67,16 @@ const jsonLd = [
           <li><span aria-current="page">{service.name}</span></li>
         </ol>
       </nav>
-      <p class="label"><b>Service {service.index}</b> {service.name}</p>
+      <p class="label"><b>Service {service.index}</b> Also called: {service.name}</p>
       <h1>{service.headline}</h1>
       <p class="lede">{service.intro}</p>
+      {guide && (
+        <a class="guide-link" href={`/guides/${guide.slug}/`}>
+          <span class="mono">New to this?</span> Read “{guide.question}” <span class="mono">2 min</span>
+        </a>
+      )}
       <div class="actions">
-        <a class="btn btn-ink" href={`/contact/?service=${service.slug}`}>Discuss a project <Icon name="arrow" /></a>
+        <a class="btn btn-ink" href={`/contact/?service=${service.slug}`}>Talk to us about this <Icon name="arrow" /></a>
         <a class="btn btn-ghost" href="#what-we-build">What we build</a>
       </div>
     </div>
@@ -81,7 +88,7 @@ const jsonLd = [
   <section class="section container signs-sec" aria-labelledby="signs-title">
     <div class="section-head">
       <p class="label"><b>Sound familiar?</b></p>
-      <h2 id="signs-title">You’ll recognise this if…</h2>
+      <h2 id="signs-title">You’ll recognize this if…</h2>
     </div>
     <ul class="signs" role="list">
       {service.signs.map((s, i) => (
@@ -155,7 +162,7 @@ const jsonLd = [
   <section class="section container faq-wrap" aria-labelledby="faq-title">
     <div>
       <p class="label no-rule"><b>Questions</b></p>
-      <h2 id="faq-title">Common questions about {service.name}</h2>
+      <h2 id="faq-title">Common questions</h2>
     </div>
     <FAQ items={service.faqs} />
   </section>
@@ -167,7 +174,7 @@ const jsonLd = [
         <li>
           <a href={`/services/${o.slug}/`}>
             <span class="mono">{o.index}</span>
-            <span>{o.name}</span>
+            <span>{o.plain}</span>
             <Icon name="arrow-up-right" />
           </a>
         </li>
@@ -218,6 +225,28 @@ const jsonLd = [
   .lede {
     margin-top: 26px;
     font-size: var(--step-0);
+  }
+  .guide-link {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin-top: 22px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.6);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-weight: 550;
+    font-size: 0.95rem;
+    text-decoration: none;
+  }
+  .guide-link:hover {
+    background: #fff;
+  }
+  .guide-link .mono {
+    font-size: 0.76rem;
+    font-weight: 400;
+    color: var(--ink-3);
   }
   .actions {
     display: flex;
@@ -276,7 +305,7 @@ const jsonLd = [
     border-bottom: 1px solid var(--line);
   }
   .deliv .mono {
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     color: var(--ink-4);
     margin-bottom: 20px;
   }
@@ -403,7 +432,7 @@ const jsonLd = [
   .ex-card ol > li::before {
     content: counter(b, decimal-leading-zero);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.76rem;
     padding-top: 0.35em;
     color: var(--signal-2);
   }
@@ -457,7 +486,7 @@ const jsonLd = [
     transform: translateY(-3px);
   }
   .others .mono {
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     color: var(--ink-3);
   }
   .others a > span:nth-child(2) {

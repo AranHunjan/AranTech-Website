@@ -1,6 +1,8 @@
 # AranTech website
 
-Marketing site for AranTech: AI process automation, CRMs, ERPs, AI websites and AI video.
+Website for AranTech, a Canadian studio that builds simple software for small businesses: automation, customer tracking (CRM), business systems (ERP), websites and AI video.
+
+The site is written for owners with no tech background. Plain-English names come first and the industry terms second, and short guides explain each service in small chunks.
 
 Built with [Astro](https://astro.build) as a fully static site. No UI framework, hand-written CSS, and a few small scripts.
 
@@ -14,7 +16,7 @@ Open `src/config.ts` and set:
 | `email` | Shown across the site and used by the contact form. |
 | `social` | LinkedIn, Instagram, X and YouTube links. Empty ones are hidden. |
 
-Also check the statements in `src/data/studio.ts` (process, principles, FAQs) and the contact page's "What happens next" list. They describe how you work, such as fixed-price pilots, replying within a working day and clients owning the code. Edit anything you don't want to commit to.
+Also check the statements in `src/data/studio.ts` (process, principles, FAQs) and the contact page's "What happens next" list. They describe how you work, such as a fixed price for the first project, a free 30-minute call, replying within a working day and clients owning the code. Edit anything you don't want to commit to.
 
 ## Commands
 
@@ -30,9 +32,10 @@ npm run check     # type-check
 
 Nearly all copy lives in plain TypeScript data files:
 
-- `src/data/services.ts`: the five core services (each gets its own page under `/services/<slug>/`) and the "everything else" capabilities grid.
+- `src/data/services.ts`: the five core services (each gets its own page under `/services/<slug>/`) and the "everything else" capabilities grid. Each service has a plain name (`plain`), a short label (`chip`) and the industry name (`name`).
 - `src/data/examples.ts`: worked examples. These are **concept builds** and are labelled "Concept" everywhere. When you have client work you can publish, add it with `kind: 'client'` and the label changes automatically.
 - `src/data/studio.ts`: process steps, principles and homepage FAQs.
+- `src/data/guides.ts`: the plain-English guides (`/guides/<slug>/`) and the “sounds familiar” list used by the Start here page (`/start/`).
 
 ## SEO
 
@@ -51,7 +54,7 @@ node scripts/generate-og.mjs   # needs Playwright + Chromium
 
 - **Identity:** paper, ink and one signal orange. The visual language is technical drawing: a measured grid with orthogonal wiring and nodes (`src/components/Schematic.astro`, generated from a seed). There are no gradients.
 - **Logo:** a lowercase “a” drawn as wiring. The hook and the bowl merge into one line that leaves through an orange output node (`src/components/Logo.astro`, `public/favicon.svg`).
-- **Order desk demo** (`src/components/OrderDesk.astro`, `src/scripts/order-desk.ts`): a working order-intake pipeline that runs in the browser. It reads Hinglish and English orders with typos, matches them to a demo catalogue, applies GST, flags anything uncertain for review and drafts the reply. The catalogue and customers are fictional, and the page says so.
+- **Order desk demo** (`src/components/OrderDesk.astro`, `src/scripts/order-desk.ts`): a working order-intake pipeline that runs in the browser. It reads informal English orders with typos, matches them to the catalogue of a fictional Ontario café supplier, adds HST (basic groceries zero-rated), flags anything uncertain for a person and drafts the reply. The supplier, catalogue and customers are fictional, and the page says so.
 - **Liquid glass:** `.glass` is a clear, lightly frosted material. In Chromium-based browsers, `src/scripts/liquid-glass.ts` adds real edge refraction through an SVG displacement map, and it's most visible where glass sits over the wiring. It respects `prefers-reduced-transparency` and `prefers-reduced-motion`.
 - **Type:** Schibsted Grotesk (UI and headings) and IBM Plex Mono (labels and data).
 

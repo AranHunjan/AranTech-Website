@@ -27,10 +27,10 @@ const jsonLd = [
 ];
 
 const aiUse = [
-  { k: 'Code', v: 'Models draft features, migrations and tests. An engineer reviews, runs and owns every change.' },
-  { k: 'Data', v: 'Models read invoices, emails and forms; plain code does the arithmetic and checks the results.' },
-  { k: 'Writing', v: 'Documentation, help text and website copy are drafted with AI and edited for your voice.' },
-  { k: 'Video', v: 'Scenes, voices and variations are generated; editing, pacing and final approval stay human.' },
+  { k: 'Software', v: 'AI drafts the code. A developer reviews, tests and signs off on every change.' },
+  { k: 'Data', v: 'AI reads invoices, emails and forms. Ordinary code does the math and double-checks the results.' },
+  { k: 'Writing', v: 'Instructions, help text and website copy are drafted with AI, then edited to sound like you.' },
+  { k: 'Video', v: 'AI creates scenes, voices and versions. Editing and final approval stay with people.' },
 ];
 ---
 <Base
@@ -40,28 +40,26 @@ const aiUse = [
 >
   <PageHero
     label="About"
-    title="A small engineering team for unglamorous, important software."
+    title="A small team that builds the boring, important stuff."
     crumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
   />
 
   <section class="container intro">
     <div class="intro-grid">
       <p class="big" data-reveal>
-        Most businesses don’t need a moonshot. They need the order to reach the warehouse without being typed twice,
-        the follow-up to go out on time, and the month-end numbers to agree.
+        Most small businesses don’t need a big tech project. They need orders entered without being typed twice,
+        follow-ups sent on time, and month-end numbers that agree.
       </p>
       <div class="prose" data-reveal style="--d:100ms">
         <p>
-          AranTech exists to build that kind of software: systems that sit quietly underneath a business and take the
-          repetitive work off people’s desks. We work across
-          <a href="/services/ai-process-automation/">automation</a>, <a href="/services/crm-development/">CRMs</a>, <a href="/services/erp-development/">ERPs</a>, <a href="/services/ai-websites/">websites</a> and <a href="/services/ai-video-generation/">video</a>,
-          because
-          in a real business those problems are tangled together.
+          AranTech builds that kind of software: tools that sit quietly in the background and take repetitive work off
+          people’s desks. We cover <a href="/services/ai-process-automation/">repetitive tasks</a>, <a href="/services/crm-development/">customer tracking</a>, <a href="/services/erp-development/">stock and orders</a>, <a href="/services/ai-websites/">websites</a> and <a href="/services/ai-video-generation/">video</a>,
+          because in a real business those problems are tangled together.
         </p>
         <p>
-          We’re deliberately small. You talk to the people who design and build your system, not an account manager
-          relaying messages. Projects start with a fixed-scope pilot, so you can judge us on working software rather than
-          a proposal.
+          We’re deliberately small. You talk to the people who build your system, not an account manager passing on
+          messages. And you don’t need to speak tech: we explain everything in plain English. Work starts with a small
+          first project, so you can judge us on working software rather than a proposal.
         </p>
       </div>
     </div>
@@ -72,8 +70,8 @@ const aiUse = [
       <p class="label"><b>How we use AI</b></p>
       <h2 id="ai-title">Openly, and with a person in charge.</h2>
       <p>
-        AI is part of how we work, not just what we sell. It’s why a small team can deliver this range, and why we can
-        afford to start with a pilot.
+        AI is part of how we work, not just what we sell. It’s why a small team can cover this much, and why we can
+        afford to start small.
       </p>
     </div>
     <dl class="ai-grid">
@@ -97,14 +95,14 @@ const aiUse = [
   <section class="section container who" aria-labelledby="who-title">
     <div class="section-head">
       <p class="label"><b>Who we work with</b></p>
-      <h2 id="who-title">Businesses with a real operation behind them.</h2>
+      <h2 id="who-title">Small businesses with real work to do.</h2>
     </div>
     <div class="who-grid">
       <div class="prose">
         <p>
-          Distributors and manufacturers, clinics and institutes, agencies, retailers and D2C brands. Usually somewhere
-          between ten and a few hundred people, often run by the founder, and almost always held together by a few
-          spreadsheets and a lot of WhatsApp.
+          Trades and home services, clinics, cafés and restaurants, shops and online stores, distributors and
+          professional firms. Often run by the owner, usually without an IT person, and held together by a few
+          spreadsheets, a busy inbox and a lot of good will.
         </p>
         <p>
           If that sounds like you, we’d like to hear what’s slowing you down, even if the answer turns out to be
@@ -115,7 +113,7 @@ const aiUse = [
         {services.map((s) => (
           <li>
             <a href={`/services/${s.slug}/`}>
-              <span class="mono">{s.index}</span>{s.name}<Icon name="arrow-up-right" />
+              <span class="mono">{s.index}</span>{s.plain}<Icon name="arrow-up-right" />
             </a>
           </li>
         ))}
@@ -213,7 +211,7 @@ const aiUse = [
     padding-left: 8px;
   }
   .svc-list .mono {
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     color: var(--ink-3);
     font-weight: 400;
   }
