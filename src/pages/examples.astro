@@ -69,6 +69,18 @@ const tags = (ex: Example) => ex.services.map((s) => serviceBySlug(s)?.chip).fil
                 <h3 class="mono">What we built</h3>
                 <ol role="list">{ex.build.map((b) => <li>{b}</li>)}</ol>
               </div>
+              {ex.results && ex.results.length > 0 && (
+                <div class="block results">
+                  <h3 class="mono">What changed, according to the owner</h3>
+                  <ul role="list">{ex.results.map((r) => <li>{r}</li>)}</ul>
+                </div>
+              )}
+              {ex.next && (
+                <div class="block">
+                  <h3 class="mono">Planned next</h3>
+                  <p>{ex.next}</p>
+                </div>
+              )}
               {ex.stack && ex.stack.length > 0 && (
                 <div class="block">
                   <h3 class="mono">Built with</h3>
@@ -149,6 +161,29 @@ const tags = (ex: Example) => ex.services.map((s) => serviceBySlug(s)?.chip).fil
   }
   .visit {
     justify-self: start;
+  }
+  .results ul {
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+  .results li {
+    position: relative;
+    padding-left: 22px;
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .results li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.5em;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #16a34a;
+    box-shadow: 0 0 0 4px rgb(22 163 74 / 0.14);
   }
   .note {
     display: grid;

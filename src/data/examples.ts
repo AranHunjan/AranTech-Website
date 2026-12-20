@@ -21,6 +21,10 @@ export type Example = {
   url?: string;
   /** Client name, shown on the title card for client work */
   client?: string;
+  /** What changed, as reported by the client (never invented) */
+  results?: string[];
+  /** What's planned next with this client */
+  next?: string;
   visual: 'flow' | 'pipeline' | 'stock' | 'chat' | 'frames' | 'site';
 };
 
@@ -30,18 +34,23 @@ export const examples: Example[] = [
     kind: 'client',
     client: 'Crumbs & Cravings',
     title: 'Online ordering for Crumbs & Cravings',
-    sector: 'Bakery',
+    sector: 'Home bakery',
     services: ['ai-websites', 'ai-process-automation'],
     summary:
-      'A website where customers order and pay online, and an admin dashboard where the bakery manages every order.',
+      'A website for a home bakery where customers order and pay online, with an admin dashboard to manage every order.',
     problem:
-      'Crumbs & Cravings needed a website where customers could order and pay online, and one place to see and manage those orders.',
+      'Crumbs & Cravings, a home bakery, needed a website where customers could order and pay online, and one place to see and manage those orders.',
     build: [
-      'A website for the bakery, live at crumbsandcravings.ca.',
+      'A website for the bakery, live at crumbsandcravings.ca, set up to show up on Google.',
       'Online ordering, with payment taken at checkout.',
       'Every paid order recorded and processed.',
       'An admin dashboard where the owner sees and manages all orders.',
     ],
+    results: [
+      'Orders went up after the site launched and the bakery started showing up on Google.',
+      'Quote requests now come in almost every day.',
+    ],
+    next: 'A cake builder, so customers can design their own cakes right on the website.',
     url: 'https://crumbsandcravings.ca',
     visual: 'site',
   },

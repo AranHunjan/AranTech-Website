@@ -76,7 +76,12 @@ const jsonLd = [
             <h2>{ex.client ?? ex.title}</h2>
             <p class="ship-sector mono">{ex.sector}</p>
           </div>
-          <p class="ship-sum">{ex.summary}</p>
+          <div class="ship-sum">
+            <p>{ex.summary}</p>
+            {ex.results && ex.results.length > 0 && (
+              <p class="ship-result"><span class="mono">What changed</span> {ex.results.join(' ')}</p>
+            )}
+          </div>
           <div class="ship-links">
             {ex.url && (
               <a class="btn btn-ink btn-sm" href={ex.url} target="_blank" rel="noopener">
@@ -253,7 +258,18 @@ const jsonLd = [
     color: #0c6b3c;
   }
   .ship-sum {
+    display: grid;
+    gap: 8px;
     color: var(--ink-2);
+  }
+  .ship-result {
+    color: var(--ink);
+    font-weight: 550;
+  }
+  .ship-result .mono {
+    margin-right: 6px;
+    font-weight: 400;
+    color: #0c6b3c;
   }
   .ship-links {
     display: flex;
