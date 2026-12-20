@@ -1,0 +1,229 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Principles from '../components/Principles.astro';
+import CTA from '../components/CTA.astro';
+import Icon from '../components/Icon.astro';
+import { services } from '../data/services';
+import { SITE } from '../config';
+
+const site = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    url: `${site}/about/`,
+    name: 'About AranTech',
+    about: { '@id': `${site}/#organization` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+      { '@type': 'ListItem', position: 2, name: 'About', item: `${site}/about/` },
+    ],
+  },
+];
+
+const aiUse = [
+  { k: 'Code', v: 'Models draft features, migrations and tests. An engineer reviews, runs and owns every change.' },
+  { k: 'Data', v: 'Models read invoices, emails and forms; plain code does the arithmetic and checks the results.' },
+  { k: 'Writing', v: 'Documentation, help text and website copy are drafted with AI and edited for your voice.' },
+  { k: 'Video', v: 'Scenes, voices and variations are generated; editing, pacing and final approval stay human.' },
+];
+---
+<Base
+  title="About: A Small Studio for Operations Software"
+  description="AranTech is a small, AI-assisted studio that builds automation, CRMs, ERPs, websites and video for growing businesses. Here’s how we work and what we believe."
+  jsonLd={jsonLd}
+>
+  <PageHero
+    label="About"
+    title="A small studio for <span class='serif'>unglamorous,</span> important software."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
+  />
+
+  <section class="container intro">
+    <div class="intro-grid">
+      <p class="big" data-reveal>
+        Most businesses don’t need a moonshot. They need the order to reach the warehouse without being typed twice,
+        the follow-up to go out on time, and the month-end numbers to agree.
+      </p>
+      <div class="prose" data-reveal style="--d:100ms">
+        <p>
+          AranTech exists to build that kind of software: systems that sit quietly underneath a business and take the
+          repetitive work off people’s desks. We work across
+          <a href="/services/ai-process-automation/">automation</a>, <a href="/services/crm-development/">CRMs</a>, <a href="/services/erp-development/">ERPs</a>, <a href="/services/ai-websites/">websites</a> and <a href="/services/ai-video-generation/">video</a>,
+          because
+          in a real business those problems are tangled together.
+        </p>
+        <p>
+          We’re deliberately small. You talk to the people who design and build your system, not an account manager
+          relaying messages. Projects start with a fixed-scope pilot, so you can judge us on working software rather than
+          a proposal.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" id="how-we-use-ai" aria-labelledby="ai-title">
+    <div class="section-head">
+      <p class="label"><b>How we use AI</b></p>
+      <h2 id="ai-title">Openly, and with a person in charge.</h2>
+      <p>
+        AI is part of how we work, not just what we sell. It’s why a small team can deliver this range, and why we can
+        afford to start with a pilot.
+      </p>
+    </div>
+    <dl class="ai-grid">
+      {aiUse.map((a, i) => (
+        <div data-reveal style={`--d:${i * 60}ms`}>
+          <dt>{a.k}</dt>
+          <dd>{a.v}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="section container" aria-labelledby="pr-title">
+    <div class="section-head">
+      <p class="label"><b>Ground rules</b></p>
+      <h2 id="pr-title">What you can hold us to.</h2>
+    </div>
+    <Principles />
+  </section>
+
+  <section class="section container who" aria-labelledby="who-title">
+    <div class="section-head">
+      <p class="label"><b>Who we work with</b></p>
+      <h2 id="who-title">Businesses with a real operation behind them.</h2>
+    </div>
+    <div class="who-grid">
+      <div class="prose">
+        <p>
+          Distributors and manufacturers, clinics and institutes, agencies, retailers and D2C brands. Usually somewhere
+          between ten and a few hundred people, often run by the founder, and almost always held together by a few
+          spreadsheets and a lot of WhatsApp.
+        </p>
+        <p>
+          If that sounds like you, we’d like to hear what’s slowing you down, even if the answer turns out to be
+          “nothing we should build”.
+        </p>
+      </div>
+      <ul class="svc-list" role="list">
+        {services.map((s) => (
+          <li>
+            <a href={`/services/${s.slug}/`}>
+              <span class="mono">{s.index}</span>{s.name}<Icon name="arrow-up-right" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <CTA />
+</Base>
+
+<style>
+  .intro {
+    padding-bottom: 0;
+  }
+  .intro-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 40px var(--gutter);
+    align-items: start;
+  }
+  .big {
+    font-size: var(--step-3);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+  }
+  .prose a {
+    color: var(--ink);
+  }
+  @media (max-width: 900px) {
+    .intro-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .ai-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 var(--gutter);
+    margin: 0;
+  }
+  .ai-grid div {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding-top: 24px;
+    border-top: 1px solid var(--ink);
+  }
+  dt {
+    font-size: var(--step-2);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  dd {
+    margin: 0;
+    color: var(--ink-3);
+  }
+  @media (max-width: 900px) {
+    .ai-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 36px var(--gutter);
+    }
+  }
+  @media (max-width: 520px) {
+    .ai-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .who {
+    padding-top: 0;
+  }
+  .who-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px var(--gutter);
+  }
+  .svc-list {
+    list-style: none;
+    border-top: 1px solid var(--line-2);
+  }
+  .svc-list a {
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    align-items: center;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line-2);
+    font-size: var(--step-1);
+    font-weight: 550;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    transition: padding 0.4s var(--ease);
+  }
+  .svc-list a:hover {
+    padding-left: 8px;
+  }
+  .svc-list .mono {
+    font-size: 0.74rem;
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+  .svc-list :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+  @media (max-width: 860px) {
+    .who-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

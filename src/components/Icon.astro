@@ -1,0 +1,11 @@
+---
+interface Props { name: 'arrow' | 'arrow-up-right' | 'plus' | 'check' | 'mail'; class?: string }
+const { name, class: className = '' } = Astro.props;
+---
+<svg class={className} viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {name === 'arrow' && <path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" />}
+  {name === 'arrow-up-right' && <path d="M4.5 11.5l7-7M5.5 4.5h6v6" />}
+  {name === 'plus' && <path d="M8 3v10M3 8h10" />}
+  {name === 'check' && <path d="M3 8.5 6.5 12 13 4.5" />}
+  {name === 'mail' && <><rect x="2" y="3.5" width="12" height="9" rx="2" /><path d="m2.5 4.5 5.5 4 5.5-4" /></>}
+</svg>

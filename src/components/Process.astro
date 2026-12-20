@@ -1,0 +1,87 @@
+---
+import { process } from '../data/studio';
+---
+<ol class="proc" role="list">
+  {process.map((p, i) => (
+    <li data-reveal style={`--d:${i * 80}ms`}>
+      <span class="node" aria-hidden="true"></span>
+      <span class="when mono">{p.when}</span>
+      <h3>{p.title}</h3>
+      <p>{p.body}</p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .proc {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 var(--gutter);
+    position: relative;
+  }
+  .proc::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 7px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--ink) 0 25%, var(--line-2) 25%);
+  }
+  li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding-top: 40px;
+  }
+  .node {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  li:first-child .node {
+    background: var(--signal);
+    box-shadow: 0 0 0 5px rgb(232 72 28 / 0.15);
+  }
+  .when {
+    font-size: 0.76rem;
+    color: var(--ink-3);
+  }
+  h3 {
+    font-size: var(--step-2);
+    letter-spacing: -0.03em;
+  }
+  p {
+    color: var(--ink-3);
+    font-size: 0.96rem;
+  }
+  @media (max-width: 900px) {
+    .proc {
+      grid-template-columns: 1fr;
+      gap: 36px;
+      padding-left: 34px;
+    }
+    .proc::before {
+      left: 7px;
+      right: auto;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      height: auto;
+      background: var(--line-2);
+    }
+    li {
+      padding-top: 0;
+    }
+    .node {
+      left: -34px;
+    }
+  }
+</style>

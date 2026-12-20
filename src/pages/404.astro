@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="Page not found" description="This page doesn’t exist. Try the services, worked examples or contact pages." noindex>
+  <section class="nf container">
+    <p class="label"><b>404</b></p>
+    <h1>This page didn’t make it through the pipeline.</h1>
+    <p class="lede">The link may be old, or the address mistyped. These are a better bet:</p>
+    <div class="links">
+      <a class="btn btn-ink" href="/">Home <Icon name="arrow" /></a>
+      <a class="btn btn-ghost" href="/services/">Services</a>
+      <a class="btn btn-ghost" href="/contact/">Contact</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    padding-top: clamp(150px, 18vw, 220px);
+    padding-bottom: var(--section);
+    min-height: 70vh;
+  }
+  h1 {
+    margin-top: 28px;
+    font-size: var(--step-4);
+    letter-spacing: -0.045em;
+    max-width: 18ch;
+  }
+  .lede {
+    margin-top: 22px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+</style>

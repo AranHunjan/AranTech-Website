@@ -1,0 +1,82 @@
+---
+/**
+ * Generative "wallpaper" for glass to sit on: a soft colour field with two
+ * folded ribbons and film grain (grain lives in .wallpaper::after).
+ */
+interface Props {
+  variant?: 'ember' | 'dusk' | 'sea' | 'citrus' | 'night';
+  class?: string;
+  animate?: boolean;
+}
+const { variant = 'ember', class: className = '', animate = true } = Astro.props;
+
+const palettes = {
+  ember: { base: ['#f6a273', '#cf3d1f'], a: ['#ff4d6d', '#ffc46b'], b: ['#1f33cf', '#7b93ff'], aO: 1, bO: 0.95 },
+  dusk: { base: ['#ffc2a6', '#e2557b'], a: ['#ff7a3d', '#ffd66e'], b: ['#16205c', '#4563ff'], aO: 1, bO: 0.9 },
+  sea: { base: ['#b9e2da', '#2b6f8f'], a: ['#ffd36b', '#ff7a3d'], b: ['#0c2a74', '#36d1bd'], aO: 0.95, bO: 0.9 },
+  citrus: { base: ['#f8dc8f', '#e7843a'], a: ['#ff5a5a', '#ffb24a'], b: ['#0d5566', '#3cc8b0'], aO: 0.95, bO: 0.9 },
+  night: { base: ['#14100f', '#0a0b0d'], a: ['#e8481c', '#ff9a52'], b: ['#1f33cf', '#5f7bff'], aO: 0.5, bO: 0.42 },
+} as const;
+const p = palettes[variant];
+const uid = `wp${Math.random().toString(36).slice(2, 8)}`;
+---
+<svg class:list={['wp-art', className, { 'wp-anim': animate }]} viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id={`${uid}-base`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color={p.base[0]} />
+      <stop offset="1" stop-color={p.base[1]} />
+    </linearGradient>
+    <linearGradient id={`${uid}-a`} x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0" stop-color={p.a[0]} />
+      <stop offset="1" stop-color={p.a[1]} />
+    </linearGradient>
+    <linearGradient id={`${uid}-b`} x1="0" y1="0.2" x2="1" y2="0">
+      <stop offset="0" stop-color={p.b[0]} />
+      <stop offset="1" stop-color={p.b[1]} />
+    </linearGradient>
+    <filter id={`${uid}-soft`} filterUnits="userSpaceOnUse" x="-400" y="-400" width="2400" height="1700">
+      <feGaussianBlur stdDeviation="46" />
+    </filter>
+    <filter id={`${uid}-sheen`} filterUnits="userSpaceOnUse" x="-400" y="-400" width="2400" height="1700">
+      <feGaussianBlur stdDeviation="14" />
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill={`url(#${uid}-base)`} />
+  <g class="wp-r1" filter={`url(#${uid}-soft)`} opacity={p.aO}>
+    <path d="M-160 700 C 260 430 560 940 980 640 S 1560 300 1820 520" stroke={`url(#${uid}-a)`} stroke-width="300" fill="none" stroke-linecap="round" />
+  </g>
+  <g class="wp-r2" filter={`url(#${uid}-soft)`} opacity={p.bO}>
+    <path d="M-220 210 C 220 40 520 470 930 260 S 1480 40 1820 250" stroke={`url(#${uid}-b)`} stroke-width="210" fill="none" stroke-linecap="round" />
+  </g>
+  <g class="wp-r2" filter={`url(#${uid}-sheen)`} opacity="0.45">
+    <path d="M-220 150 C 220 -20 520 410 930 200 S 1480 -20 1820 190" stroke="#fff" stroke-width="18" fill="none" stroke-linecap="round" />
+  </g>
+  <g class="wp-r1" filter={`url(#${uid}-sheen)`} opacity="0.35">
+    <path d="M-160 600 C 260 330 560 840 980 540 S 1560 200 1820 420" stroke="#fff" stroke-width="22" fill="none" stroke-linecap="round" />
+  </g>
+</svg>
+
+<style>
+  .wp-art :global(.wp-r1),
+  .wp-art :global(.wp-r2) {
+    transform-box: view-box;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wp-anim .wp-r1 {
+      animation: wp-drift-a 26s ease-in-out infinite alternate;
+    }
+    .wp-anim .wp-r2 {
+      animation: wp-drift-b 32s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes wp-drift-a {
+    to {
+      transform: translate(-70px, -40px) rotate(-2deg);
+    }
+  }
+  @keyframes wp-drift-b {
+    to {
+      transform: translate(80px, 30px) rotate(1.5deg);
+    }
+  }
+</style>

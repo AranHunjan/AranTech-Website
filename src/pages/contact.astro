@@ -1,0 +1,336 @@
+---
+import Base from '../layouts/Base.astro';
+import Wallpaper from '../components/Wallpaper.astro';
+import Icon from '../components/Icon.astro';
+import { services } from '../data/services';
+import { SITE } from '../config';
+
+const site = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  url: `${site}/contact/`,
+  name: 'Contact AranTech',
+  about: { '@id': `${site}/#organization` },
+};
+
+const next = [
+  { t: 'We reply', b: 'Usually within one working day, from the person who would build your project.' },
+  { t: 'A 30-minute call', b: 'About the problem, not about us. No slides, no obligation.' },
+  { t: 'A written proposal', b: 'Scope, timeline and a fixed price for the pilot, so you can decide calmly.' },
+];
+---
+<Base
+  title="Contact: Start a Project"
+  description="Tell AranTech what’s slowing your business down. We reply quickly, start with a free 30-minute call, and quote a fixed-scope pilot."
+  jsonLd={jsonLd}
+>
+  <section class="contact container" aria-labelledby="contact-title">
+    <div class="intro">
+      <p class="label"><b>Contact</b></p>
+      <h1 id="contact-title">Tell us what’s slowing you down.</h1>
+      <p class="lede">
+        A few lines is plenty. The more specific you are about the task, the more useful our first reply will be.
+      </p>
+
+      <ol class="next" role="list">
+        {next.map((n, i) => (
+          <li>
+            <span class="mono">0{i + 1}</span>
+            <div><b>{n.t}</b><p>{n.b}</p></div>
+          </li>
+        ))}
+      </ol>
+
+      <div class="direct">
+        <p class="mono">Prefer email?</p>
+        <a href={`mailto:${SITE.email}`}><Icon name="mail" />{SITE.email}</a>
+      </div>
+    </div>
+
+    <div class="form-stage wallpaper">
+      <Wallpaper variant="sea" />
+      <form class="form glass" data-liquid data-bezel="24" data-contact novalidate>
+        <div class="row two">
+          <label>
+            <span>Your name</span>
+            <input name="name" autocomplete="name" required />
+          </label>
+          <label>
+            <span>Company</span>
+            <input name="company" autocomplete="organization" />
+          </label>
+        </div>
+        <label>
+          <span>Email or phone</span>
+          <input name="reach" autocomplete="email" required />
+        </label>
+        <fieldset>
+          <legend>What’s it about?</legend>
+          <div class="opts">
+            {services.map((s) => (
+              <label class="opt">
+                <input type="checkbox" name="service" value={s.name} data-slug={s.slug} />
+                <span>{s.name}</span>
+              </label>
+            ))}
+            <label class="opt">
+              <input type="checkbox" name="service" value="Something else" />
+              <span>Something else</span>
+            </label>
+          </div>
+        </fieldset>
+        <label>
+          <span>The task you’re tired of</span>
+          <textarea name="task" rows="5" placeholder="e.g. We get 60 orders a day on WhatsApp and two people type them into Tally." required></textarea>
+        </label>
+        <label>
+          <span>When would you like to start?</span>
+          <select name="when">
+            <option>As soon as possible</option>
+            <option>In the next month or two</option>
+            <option>Just exploring for now</option>
+          </select>
+        </label>
+        <p class="err" role="alert" data-err hidden>Please add your name, a way to reach you and a line about the task.</p>
+        <button class="btn btn-ink" type="submit">Compose email <Icon name="arrow" /></button>
+        <p class="fine">This opens your email app with everything filled in. Nothing is stored on this website.</p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 56px var(--gutter);
+    align-items: start;
+    padding-top: clamp(130px, 15vw, 180px);
+    padding-bottom: var(--section);
+  }
+  h1 {
+    margin-top: 26px;
+    font-size: var(--step-4);
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+  .lede {
+    margin-top: 22px;
+    font-size: var(--step-0);
+  }
+  .next {
+    list-style: none;
+    margin-top: 48px;
+    border-top: 1px solid var(--line-2);
+  }
+  .next li {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .next .mono {
+    font-size: 0.74rem;
+    color: var(--ink-3);
+    padding-top: 0.3em;
+  }
+  .next b {
+    font-weight: 600;
+  }
+  .next p {
+    color: var(--ink-3);
+    font-size: 0.95rem;
+  }
+  .direct {
+    margin-top: 36px;
+    display: grid;
+    gap: 8px;
+  }
+  .direct .mono {
+    font-size: 0.76rem;
+    color: var(--ink-3);
+  }
+  .direct a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--step-1);
+    font-weight: 550;
+    letter-spacing: -0.02em;
+  }
+  .direct :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+
+  .form-stage {
+    border-radius: var(--radius-l);
+    padding: clamp(14px, 3vw, 36px);
+  }
+  .form {
+    --g-alpha: 0.55;
+    --g-blur: 22px;
+    --g-radius: 26px;
+    display: grid;
+    gap: 18px;
+    padding: clamp(20px, 3vw, 34px);
+  }
+  .row.two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  label,
+  fieldset {
+    display: grid;
+    gap: 7px;
+  }
+  label > span,
+  legend {
+    font-size: 0.84rem;
+    font-weight: 550;
+    color: var(--ink-2);
+  }
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  legend {
+    padding: 0;
+    margin-bottom: 8px;
+  }
+  input:not([type='checkbox']),
+  textarea,
+  select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.7);
+    box-shadow:
+      inset 0 0 0 1px rgb(13 14 16 / 0.1),
+      inset 0 1px 2px rgb(13 14 16 / 0.05);
+    font-size: 1rem;
+    transition:
+      box-shadow 0.2s,
+      background-color 0.2s;
+  }
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: none;
+    background: #fff;
+    box-shadow:
+      inset 0 0 0 1.5px var(--ink),
+      0 0 0 4px rgb(13 14 16 / 0.08);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 120px;
+  }
+  textarea::placeholder {
+    color: var(--ink-4);
+  }
+  .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .opt {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+  .opt input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+  .opt span {
+    display: block;
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.55);
+    box-shadow: inset 0 0 0 1px rgb(13 14 16 / 0.12);
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .opt input:checked + span {
+    background: var(--ink);
+    color: #fff;
+    box-shadow: none;
+  }
+  .opt input:focus-visible + span {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+  }
+  .err {
+    color: #9f1d0a;
+    font-size: 0.9rem;
+  }
+  button {
+    justify-self: start;
+  }
+  .fine {
+    font-size: 0.82rem;
+    color: var(--ink-3);
+  }
+  @media (max-width: 960px) {
+    .contact {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .row.two {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { SITE } from '../config';
+
+  const form = document.querySelector<HTMLFormElement>('[data-contact]');
+  if (form) {
+    // Pre-select a service when arriving from a service page (?service=slug)
+    const pre = new URLSearchParams(location.search).get('service');
+    if (pre) {
+      const box = form.querySelector<HTMLInputElement>(`input[data-slug="${CSS.escape(pre)}"]`);
+      if (box) box.checked = true;
+    }
+
+    const err = form.querySelector<HTMLElement>('[data-err]');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const get = (k: string) => String(data.get(k) ?? '').trim();
+      const name = get('name');
+      const reach = get('reach');
+      const task = get('task');
+      if (!name || !reach || !task) {
+        if (err) err.hidden = false;
+        return;
+      }
+      if (err) err.hidden = true;
+      const picked = data.getAll('service').map(String);
+      const company = get('company');
+      const subject = `New project enquiry${company ? ` from ${company}` : ''}`;
+      const header = [
+        `Name: ${name}`,
+        company ? `Company: ${company}` : '',
+        `Reach me at: ${reach}`,
+        picked.length ? `About: ${picked.join(', ')}` : '',
+        `Timing: ${get('when')}`,
+      ].filter(Boolean);
+      const body = `${header.join('\n')}\n\n${task}`;
+      location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+</script>

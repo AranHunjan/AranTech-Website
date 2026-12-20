@@ -1,0 +1,484 @@
+---
+import Base from '../../layouts/Base.astro';
+import ConceptVisual from '../../components/ConceptVisual.astro';
+import Wallpaper from '../../components/Wallpaper.astro';
+import FAQ from '../../components/FAQ.astro';
+import CTA from '../../components/CTA.astro';
+import Icon from '../../components/Icon.astro';
+import { services, type Service } from '../../data/services';
+import { exampleBySlug } from '../../data/examples';
+import { SITE } from '../../config';
+
+export function getStaticPaths() {
+  return services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+}
+
+const { service } = Astro.props as { service: Service };
+const example = exampleBySlug(service.example);
+const others = services.filter((s) => s.slug !== service.slug);
+const site = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
+const url = `${site}/services/${service.slug}/`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${url}#service`,
+    name: service.name,
+    serviceType: service.name,
+    description: service.seoDescription,
+    url,
+    provider: { '@id': `${site}/#organization` },
+    areaServed: 'Worldwide',
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: `${service.name}: what we build`,
+      itemListElement: service.deliverables.map((d) => ({
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: d.title, description: d.body },
+      })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+      { '@type': 'ListItem', position: 2, name: 'Services', item: `${site}/services/` },
+      { '@type': 'ListItem', position: 3, name: service.name, item: url },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: service.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<Base title={service.seoTitle} description={service.seoDescription} image={`/og/${service.slug}.jpg`} imageAlt={`${service.name} by AranTech`} jsonLd={jsonLd}>
+  <header class="svc-hero container">
+    <div class="svc-hero-text">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <ol role="list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/services/">Services</a></li>
+          <li><span aria-current="page">{service.name}</span></li>
+        </ol>
+      </nav>
+      <p class="label"><b>Service {service.index}</b> {service.name}</p>
+      <h1>{service.headline}</h1>
+      <p class="lede">{service.intro}</p>
+      <div class="actions">
+        <a class="btn btn-ink" href={`/contact/?service=${service.slug}`}>Discuss a project <Icon name="arrow" /></a>
+        <a class="btn btn-ghost" href="#what-we-build">What we build</a>
+      </div>
+    </div>
+    <div class="svc-hero-visual" data-reveal>
+      <ConceptVisual type={service.visual} size="lg" />
+    </div>
+  </header>
+
+  <section class="section container signs-sec" aria-labelledby="signs-title">
+    <div class="section-head">
+      <p class="label"><b>Sound familiar?</b></p>
+      <h2 id="signs-title">You’ll recognise this if…</h2>
+    </div>
+    <ul class="signs" role="list">
+      {service.signs.map((s, i) => (
+        <li data-reveal style={`--d:${i * 60}ms`}>
+          <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+          <p>{s}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section container deliv-sec" id="what-we-build" aria-labelledby="deliv-title">
+    <div class="section-head">
+      <p class="label"><b>What we build</b></p>
+      <h2 id="deliv-title">What you get.</h2>
+      <p>Every engagement is scoped to your process. These are the pieces we put together most often.</p>
+    </div>
+    <div class="deliv">
+      {service.deliverables.map((d, i) => (
+        <article data-reveal style={`--d:${(i % 2) * 80}ms`}>
+          <span class="mono">{service.index}.{i + 1}</span>
+          <h3>{d.title}</h3>
+          <p>{d.body}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="how-title">
+    <div class="section-head">
+      <p class="label"><b>How it works</b></p>
+      <h2 id="how-title">Three steps, in order.</h2>
+    </div>
+    <ol class="steps" role="list">
+      {service.steps.map((s, i) => (
+        <li data-reveal style={`--d:${i * 80}ms`}>
+          <span class="step-n">{i + 1}</span>
+          <h3>{s.title}</h3>
+          <p>{s.body}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="tools">
+      <p class="label no-rule"><b>Tools we commonly use</b></p>
+      <ul class="chips" role="list">{service.tools.map((t) => <li class="chip">{t}</li>)}</ul>
+      <p class="tools-note muted">We pick tools for your situation, not ours. If you already pay for something that does the job, we use it.</p>
+    </div>
+  </section>
+
+  {example && (
+    <section class="on-night ex-band" aria-labelledby="ex-title">
+      <div class="container ex-inner">
+        <div class="ex-text">
+          <p class="label"><b>Worked example</b> Concept</p>
+          <h2 id="ex-title">{example.title}</h2>
+          <p class="muted">{example.problem}</p>
+          <a class="arrow-link" href={`/examples/#${example.slug}`}>How we’d build it <Icon name="arrow-up-right" /></a>
+        </div>
+        <div class="ex-card-wrap" data-reveal>
+          <div class="wallpaper ex-glow" aria-hidden="true"><Wallpaper variant="night" animate={false} /></div>
+          <div class="ex-card glass glass-dark">
+            <p class="mono ex-card-k">What we’d build</p>
+            <ol role="list">{example.build.map((b) => <li>{b}</li>)}</ol>
+            <ul class="chips" role="list">{example.stack.map((t) => <li class="chip">{t}</li>)}</ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section container faq-wrap" aria-labelledby="faq-title">
+    <div>
+      <p class="label no-rule"><b>Questions</b></p>
+      <h2 id="faq-title">Common questions about {service.name}</h2>
+    </div>
+    <FAQ items={service.faqs} />
+  </section>
+
+  <nav class="container others" aria-label="Other services">
+    <p class="label"><b>Other services</b></p>
+    <ul role="list">
+      {others.map((o) => (
+        <li>
+          <a href={`/services/${o.slug}/`}>
+            <span class="mono">{o.index}</span>
+            <span>{o.name}</span>
+            <Icon name="arrow-up-right" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <CTA />
+</Base>
+
+<style>
+  .svc-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 6.2fr) minmax(0, 5fr);
+    gap: 48px var(--gutter);
+    align-items: center;
+    padding-top: clamp(120px, 14vw, 170px);
+  }
+  .crumbs ol {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.76rem;
+    color: var(--ink-3);
+    margin-bottom: 28px;
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 8px;
+    color: var(--ink-4);
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--ink);
+  }
+  .label b {
+    margin-right: 6px;
+  }
+  h1 {
+    margin-top: 26px;
+    font-size: var(--step-4);
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+  .lede {
+    margin-top: 26px;
+    font-size: var(--step-0);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  @media (max-width: 960px) {
+    .svc-hero {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .signs {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--gutter);
+  }
+  .signs li {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 8px;
+    padding: 28px 0;
+    border-top: 1px solid var(--line-2);
+  }
+  .signs .mono {
+    padding-top: 0.45em;
+    font-size: 0.76rem;
+    color: var(--ink-3);
+  }
+  .signs p {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--step-2);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  @media (max-width: 760px) {
+    .signs {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .deliv {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--line-2);
+    border-left: 1px solid var(--line);
+  }
+  .deliv article {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: clamp(24px, 3vw, 40px);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .deliv .mono {
+    font-size: 0.74rem;
+    color: var(--ink-4);
+    margin-bottom: 20px;
+  }
+  .deliv h3 {
+    font-size: var(--step-2);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .deliv p {
+    color: var(--ink-3);
+    max-width: 48ch;
+  }
+  @media (max-width: 760px) {
+    .deliv {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .steps {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gutter);
+  }
+  .steps li {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+  }
+  .step-n {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 10px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 600;
+  }
+  .steps h3 {
+    font-size: var(--step-2);
+    letter-spacing: -0.03em;
+  }
+  .steps p {
+    color: var(--ink-3);
+  }
+  @media (max-width: 860px) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+  }
+  .tools {
+    display: grid;
+    gap: 16px;
+    margin-top: clamp(56px, 7vw, 96px);
+    padding-top: 32px;
+    border-top: 1px solid var(--line-2);
+  }
+  .tools-note {
+    font-size: 0.92rem;
+  }
+
+  .ex-band {
+    overflow: clip;
+  }
+  .ex-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px var(--gutter);
+    align-items: center;
+    padding-block: clamp(80px, 10vw, 130px);
+  }
+  .ex-text {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+  }
+  .ex-text h2 {
+    font-size: var(--step-3);
+    letter-spacing: -0.035em;
+  }
+  .ex-text .label {
+    width: 100%;
+  }
+  .ex-text .arrow-link {
+    color: #fff;
+  }
+  .ex-card-wrap {
+    position: relative;
+    isolation: isolate;
+  }
+  .ex-glow {
+    position: absolute;
+    inset: -12%;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--night);
+    mask-image: radial-gradient(closest-side, #000 30%, transparent);
+    -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent);
+  }
+  .ex-card {
+    --g-radius: var(--radius-m);
+    display: grid;
+    gap: 22px;
+    padding: clamp(24px, 3vw, 36px);
+    color: #fff;
+  }
+  .ex-card-k {
+    font-size: 0.76rem;
+    color: var(--night-ink-3);
+  }
+  .ex-card ol {
+    list-style: none;
+    counter-reset: b;
+    display: grid;
+    gap: 14px;
+  }
+  .ex-card ol > li {
+    counter-increment: b;
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    color: var(--night-ink-2);
+  }
+  .ex-card ol > li::before {
+    content: counter(b, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding-top: 0.35em;
+    color: var(--signal-2);
+  }
+  @media (max-width: 860px) {
+    .ex-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .faq-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 32px var(--gutter);
+  }
+  .faq-wrap h2 {
+    margin-top: 16px;
+    font-size: var(--step-3);
+  }
+  @media (max-width: 860px) {
+    .faq-wrap {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .others {
+    padding-bottom: var(--section);
+  }
+  .others ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .others a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 28px 8px;
+    min-height: 136px;
+    padding: 18px;
+    border-radius: var(--radius-m);
+    background: rgb(255 255 255 / 0.45);
+    box-shadow: inset 0 0 0 1px var(--line);
+    text-decoration: none;
+    transition:
+      background-color 0.3s,
+      transform 0.5s var(--ease);
+  }
+  .others a:hover {
+    background: #fff;
+    transform: translateY(-3px);
+  }
+  .others .mono {
+    font-size: 0.74rem;
+    color: var(--ink-3);
+  }
+  .others a > span:nth-child(2) {
+    grid-column: 1;
+    align-self: end;
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+  .others a :global(svg) {
+    grid-column: 2;
+    grid-row: 1;
+    width: 16px;
+    height: 16px;
+  }
+  @media (max-width: 900px) {
+    .others ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

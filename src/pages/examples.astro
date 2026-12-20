@@ -1,0 +1,201 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ConceptVisual from '../components/ConceptVisual.astro';
+import CTA from '../components/CTA.astro';
+import { examples } from '../data/examples';
+import { serviceBySlug } from '../data/services';
+import { SITE } from '../config';
+
+const site = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+    { '@type': 'ListItem', position: 2, name: 'Worked examples', item: `${site}/examples/` },
+  ],
+};
+---
+<Base
+  title="Worked Examples: Automation, CRM, ERP, Web & Video Concepts"
+  description="Concept builds showing how AranTech approaches order automation, admissions CRMs, manufacturing ERP, clinic websites and catalogue-scale AI video."
+  jsonLd={jsonLd}
+>
+  <PageHero
+    label="Worked examples"
+    title="How we’d solve it, shown end to end."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Worked examples' }]}
+  >
+    <div class="note">
+      <p class="note-k mono">A note on these</p>
+      <p>
+        These are <strong>concept builds</strong>: realistic scenarios we’ve designed to show how we think about a
+        problem, what we’d build and which tools we’d use. They are not client projects. As client work is cleared for
+        publishing, it will appear here and be labelled as such.
+      </p>
+    </div>
+  </PageHero>
+
+  <div class="container list">
+    {examples.map((ex, i) => (
+      <article class:list={['ex', { flip: i % 2 === 1 }]} id={ex.slug} aria-labelledby={`${ex.slug}-title`}>
+        <div class="ex-visual" data-reveal>
+          <ConceptVisual type={ex.visual} size="lg" />
+        </div>
+        <div class="ex-text">
+          <div class="meta mono">
+            <span class="kind">{ex.kind === 'concept' ? 'Concept' : 'Client work'}</span>
+            <span>{ex.sector}</span>
+            <span>{ex.scope}</span>
+          </div>
+          <h2 id={`${ex.slug}-title`}>{ex.title}</h2>
+          <div class="block">
+            <h3 class="mono">The situation</h3>
+            <p>{ex.problem}</p>
+          </div>
+          <div class="block">
+            <h3 class="mono">What we’d build</h3>
+            <ol role="list">{ex.build.map((b) => <li>{b}</li>)}</ol>
+          </div>
+          <div class="block">
+            <h3 class="mono">Stack</h3>
+            <ul class="chips" role="list">{ex.stack.map((t) => <li class="chip">{t}</li>)}</ul>
+          </div>
+          <p class="svc-links">
+            Related:{' '}
+            {ex.services.map((slug, j) => {
+              const s = serviceBySlug(slug);
+              return s ? (
+                <>
+                  <a href={`/services/${s.slug}/`}>{s.name}</a>
+                  {j < ex.services.length - 1 ? ', ' : ''}
+                </>
+              ) : null;
+            })}
+          </p>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <CTA title="Got a problem like one of these?" body="Tell us what it looks like in your business. The first call is free and comes with an honest opinion." />
+</Base>
+
+<style>
+  .note {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 12px var(--gutter);
+    margin-top: 48px;
+    padding: 24px 0;
+    border-block: 1px solid var(--line-2);
+    max-width: 920px;
+  }
+  .note-k {
+    font-size: 0.76rem;
+    color: var(--ink-3);
+    padding-top: 0.2em;
+  }
+  .note p:last-child {
+    color: var(--ink-2);
+  }
+  .note strong {
+    font-weight: 600;
+  }
+  @media (max-width: 700px) {
+    .note {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .list {
+    display: grid;
+    gap: clamp(88px, 11vw, 150px);
+    padding-bottom: var(--section);
+  }
+  .ex {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: 40px var(--gutter);
+    align-items: start;
+    scroll-margin-top: 110px;
+  }
+  .ex.flip .ex-visual {
+    order: 2;
+  }
+  .ex-visual {
+    position: sticky;
+    top: 110px;
+  }
+  .ex-text {
+    display: grid;
+    gap: 28px;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 0.74rem;
+    color: var(--ink-3);
+  }
+  .kind {
+    color: var(--signal-ink);
+  }
+  h2 {
+    font-size: var(--step-3);
+    letter-spacing: -0.038em;
+  }
+  .block {
+    display: grid;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .block h3 {
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--ink-3);
+  }
+  .block p {
+    color: var(--ink-2);
+  }
+  ol {
+    list-style: none;
+    counter-reset: b;
+    display: grid;
+    gap: 10px;
+  }
+  ol li {
+    counter-increment: b;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    color: var(--ink-2);
+  }
+  ol li::before {
+    content: counter(b, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding-top: 0.35em;
+    color: var(--ink-4);
+  }
+  .svc-links {
+    font-size: 0.92rem;
+    color: var(--ink-3);
+  }
+  .svc-links a {
+    color: var(--ink);
+  }
+  @media (max-width: 900px) {
+    .ex {
+      grid-template-columns: 1fr;
+    }
+    .ex.flip .ex-visual {
+      order: 0;
+    }
+    .ex-visual {
+      position: static;
+    }
+  }
+</style>

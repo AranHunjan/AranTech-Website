@@ -1,0 +1,74 @@
+---
+import Wallpaper from './Wallpaper.astro';
+import Icon from './Icon.astro';
+import { SITE } from '../config';
+interface Props { title?: string; body?: string }
+const {
+  title = 'Tell us about the task you’re tired of.',
+  body = 'A 30-minute call, no slides. If we can’t help, we’ll say so and point you to someone who can.',
+} = Astro.props;
+---
+<section class="cta-sec container" aria-labelledby="cta-title">
+  <div class="cta wallpaper" data-reveal>
+    <Wallpaper variant="dusk" />
+    <div class="panel glass" data-liquid data-bezel="28">
+      <h2 id="cta-title">{title}</h2>
+      <p>{body}</p>
+      <div class="actions">
+        <a class="btn btn-ink" href="/contact/">Start a project <Icon name="arrow" /></a>
+        <a class="mail" href={`mailto:${SITE.email}`}><Icon name="mail" />{SITE.email}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-sec {
+    padding-block: 0 var(--section);
+  }
+  .cta {
+    display: grid;
+    place-items: center;
+    min-height: clamp(420px, 48vw, 560px);
+    padding: clamp(20px, 5vw, 64px);
+    border-radius: var(--radius-l);
+  }
+  .panel {
+    --g-alpha: 0.38;
+    --g-blur: 20px;
+    --g-radius: 30px;
+    width: min(100%, 720px);
+    padding: clamp(28px, 5vw, 56px);
+    text-align: center;
+  }
+  h2 {
+    font-size: var(--step-4);
+    letter-spacing: -0.04em;
+  }
+  p {
+    margin: 18px auto 0;
+    max-width: 44ch;
+    color: var(--ink-2);
+    font-size: var(--step-1);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 14px 24px;
+    margin-top: 30px;
+  }
+  .mail {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 550;
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+  }
+  .mail :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+</style>

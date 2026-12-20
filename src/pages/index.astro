@@ -1,0 +1,379 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroStage from '../components/HeroStage.astro';
+import ServiceIndex from '../components/ServiceIndex.astro';
+import Capabilities from '../components/Capabilities.astro';
+import ExampleCard from '../components/ExampleCard.astro';
+import Process from '../components/Process.astro';
+import Principles from '../components/Principles.astro';
+import FAQ from '../components/FAQ.astro';
+import CTA from '../components/CTA.astro';
+import Icon from '../components/Icon.astro';
+import Wallpaper from '../components/Wallpaper.astro';
+import { SITE } from '../config';
+import { examples } from '../data/examples';
+import { homeFaqs } from '../data/studio';
+
+const site = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
+const featured = ['order-desk', 'admissions-crm', 'catalogue-video'].map((s) => examples.find((e) => e.slug === s)!);
+
+const tools = ['Tally', 'Zoho', 'Google Workspace', 'Microsoft 365', 'WhatsApp', 'Shopify', 'Razorpay', 'HubSpot', 'Salesforce', 'Odoo', 'ERPNext', 'n8n'];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${site}/#website`,
+    name: SITE.name,
+    url: `${site}/`,
+    publisher: { '@id': `${site}/#organization` },
+    inLanguage: 'en',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: homeFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base title={SITE.title} description={SITE.description} jsonLd={jsonLd}>
+  <!-- Hero -->
+  <section class="hero container" aria-labelledby="hero-title">
+    <div class="hero-top">
+      <p class="label hero-label"><b>AranTech</b> Software for the way your business actually works</p>
+      <h1 id="hero-title">Your business runs on <span class="serif">copy‑paste.</span> Let’s fix that.</h1>
+      <div class="hero-side">
+        <p class="lede">
+          We design and build AI process automation, CRMs, ERPs, websites and AI video for growing businesses.
+          Everything is shaped around how your team already works, so people keep using it.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-ink" href="/contact/">Start a project <Icon name="arrow" /></a>
+          <a class="btn btn-ghost" href="/services/">See what we build</a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-stage" data-reveal>
+      <HeroStage />
+    </div>
+  </section>
+
+  <!-- Integrations, as plain text -->
+  <section class="container tools" aria-label="Tools we integrate with">
+    <p class="mono tools-k">Connects to what you already use</p>
+    <ul role="list" class="tools-list">
+      {tools.map((t) => <li>{t}</li>)}
+      <li class="more">and most tools with an API</li>
+    </ul>
+  </section>
+
+  <!-- Services -->
+  <section class="section container" id="services" aria-labelledby="svc-title">
+    <div class="section-head">
+      <p class="label"><b>What we build</b></p>
+      <h2 id="svc-title">Five core services, and the engineering around them.</h2>
+      <p>
+        Most projects start with one of these. Many end up touching two or three, because orders, customers and
+        invoices don’t live in separate boxes.
+      </p>
+    </div>
+    <ServiceIndex />
+  </section>
+
+  <!-- Capabilities -->
+  <section class="container caps-sec" id="capabilities" aria-labelledby="caps-title">
+    <div class="section-head">
+      <p class="label"><b>Also on the bench</b></p>
+      <h2 id="caps-title">Everything else we can take on.</h2>
+      <p>
+        Usually alongside a core project, sometimes on its own. If it involves software, data or AI and would help
+        your business, ask us.
+      </p>
+    </div>
+    <Capabilities />
+  </section>
+
+  <!-- Examples (night) -->
+  <section class="on-night examples-sec" aria-labelledby="ex-title">
+    <div class="night-glow" aria-hidden="true">
+      <div class="wallpaper"><Wallpaper variant="night" /></div>
+    </div>
+    <div class="container section">
+      <div class="section-head">
+        <p class="label"><b>Worked examples</b></p>
+        <h2 id="ex-title">What this looks like in practice.</h2>
+        <p>
+          Concept builds, designed end to end to show how we approach a problem. Client case studies will appear here
+          once clients clear them for publishing.
+        </p>
+      </div>
+      <div class="ex-grid">
+        <div class="ex-a" data-reveal><ExampleCard example={featured[0]} large /></div>
+        <div class="ex-b" data-reveal style="--d:80ms"><ExampleCard example={featured[1]} /></div>
+        <div class="ex-c" data-reveal style="--d:160ms"><ExampleCard example={featured[2]} /></div>
+      </div>
+      <div class="ex-more">
+        <a class="arrow-link" href="/examples/">All worked examples <Icon name="arrow-up-right" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Process -->
+  <section class="section container" aria-labelledby="proc-title">
+    <div class="section-head">
+      <p class="label"><b>How a project runs</b></p>
+      <h2 id="proc-title">Small first steps, then momentum.</h2>
+      <p>
+        No six-month discovery phase. You see working software within weeks, and you can stop after the pilot if it
+        isn’t earning its keep.
+      </p>
+    </div>
+    <Process />
+  </section>
+
+  <!-- AI-assisted band -->
+  <section class="ai-band" aria-labelledby="ai-title">
+    <div class="container ai-inner">
+      <p class="label"><b>How we build</b></p>
+      <h2 id="ai-title" data-reveal>AI writes the first draft. <span class="serif">People decide what ships.</span></h2>
+      <div class="ai-cols" data-reveal style="--d:100ms">
+        <p>
+          We use AI throughout our own work: drafting code, tests, documentation, copy and storyboards. That’s how a
+          small team covers automation, CRM, ERP, web and video without a department for each.
+        </p>
+        <p>
+          Every change is reviewed by a person before it reaches you, and every system we hand over is one your team
+          can understand, run and change without us.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Principles -->
+  <section class="section container" aria-labelledby="pr-title">
+    <div class="section-head">
+      <p class="label"><b>Ground rules</b></p>
+      <h2 id="pr-title">A few things we’ll always tell you straight.</h2>
+    </div>
+    <Principles />
+  </section>
+
+  <!-- FAQ -->
+  <section class="section container faq-sec" aria-labelledby="faq-title">
+    <div class="faq-head">
+      <p class="label no-rule"><b>Questions</b></p>
+      <h2 id="faq-title">Straight answers.</h2>
+      <p class="muted">Something else on your mind? <a href="/contact/">Ask us directly.</a></p>
+    </div>
+    <FAQ items={homeFaqs} />
+  </section>
+
+  <CTA />
+</Base>
+
+<style>
+  /* hero */
+  .hero {
+    padding-top: clamp(128px, 15vw, 180px);
+  }
+  .hero-top {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 28px var(--gutter);
+    align-items: end;
+  }
+  .hero-label {
+    grid-column: 1 / -1;
+  }
+  .hero-label b {
+    margin-right: 4px;
+  }
+  h1 {
+    grid-column: 1 / span 8;
+    font-size: var(--step-5);
+    letter-spacing: -0.048em;
+    line-height: 0.94;
+  }
+  h1 .serif {
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    color: var(--signal-ink);
+  }
+  .hero-side {
+    grid-column: 9 / -1;
+    display: grid;
+    gap: 26px;
+    padding-bottom: 0.4em;
+  }
+  .hero-side .lede {
+    font-size: var(--step-0);
+    color: var(--ink-2);
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .hero-stage {
+    margin-top: clamp(40px, 6vw, 72px);
+  }
+  @media (max-width: 1000px) {
+    h1,
+    .hero-side {
+      grid-column: 1 / -1;
+    }
+    .hero-side {
+      max-width: 560px;
+    }
+  }
+
+  /* tools */
+  .tools {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 16px var(--gutter);
+    align-items: baseline;
+    padding-top: clamp(56px, 7vw, 88px);
+  }
+  .tools-k {
+    font-size: 0.76rem;
+    color: var(--ink-3);
+  }
+  .tools-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 0;
+    font-size: var(--step-1);
+    font-weight: 550;
+    letter-spacing: -0.02em;
+    color: var(--ink-2);
+  }
+  .tools-list li:not(:last-child)::after {
+    content: '/';
+    margin: 0 14px;
+    color: var(--ink-4);
+    font-weight: 400;
+  }
+  .tools-list .more {
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+  @media (max-width: 760px) {
+    .tools {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .caps-sec {
+    padding-bottom: var(--section);
+  }
+
+  /* examples */
+  .examples-sec {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .night-glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.9;
+    mask-image: radial-gradient(70% 60% at 70% 30%, #000, transparent 75%);
+    -webkit-mask-image: radial-gradient(70% 60% at 70% 30%, #000, transparent 75%);
+  }
+  .night-glow .wallpaper {
+    position: absolute;
+    inset: 0;
+    background: var(--night);
+  }
+  .ex-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(40px, 5vw, 64px) var(--gutter);
+  }
+  .ex-a {
+    grid-column: 1 / -1;
+  }
+  .ex-b {
+    grid-column: 1 / span 6;
+  }
+  .ex-c {
+    grid-column: 7 / -1;
+  }
+  .ex-more {
+    margin-top: 56px;
+  }
+  @media (max-width: 900px) {
+    .ex-a,
+    .ex-b,
+    .ex-c {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* AI band */
+  .ai-band {
+    background: var(--paper-2);
+    border-block: 1px solid var(--line);
+  }
+  .ai-inner {
+    padding-block: clamp(80px, 10vw, 140px);
+  }
+  .ai-band h2 {
+    margin-top: 36px;
+    font-size: var(--step-5);
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+    max-width: 15ch;
+  }
+  .ai-band h2 .serif {
+    display: block;
+    font-weight: 400;
+    color: var(--ink-3);
+  }
+  .ai-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gutter);
+    max-width: 860px;
+    margin-left: auto;
+    margin-top: clamp(40px, 6vw, 72px);
+    color: var(--ink-2);
+  }
+  @media (max-width: 760px) {
+    .ai-cols {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* FAQ */
+  .faq-sec {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 40px var(--gutter);
+    align-items: start;
+  }
+  .faq-head {
+    position: sticky;
+    top: 110px;
+    display: grid;
+    gap: 18px;
+  }
+  .faq-head h2 {
+    font-size: var(--step-4);
+  }
+  @media (max-width: 900px) {
+    .faq-sec {
+      grid-template-columns: 1fr;
+    }
+    .faq-head {
+      position: static;
+    }
+  }
+</style>

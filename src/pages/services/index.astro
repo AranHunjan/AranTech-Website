@@ -1,0 +1,74 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ServiceIndex from '../../components/ServiceIndex.astro';
+import Capabilities from '../../components/Capabilities.astro';
+import Process from '../../components/Process.astro';
+import CTA from '../../components/CTA.astro';
+import { services } from '../../data/services';
+import { SITE } from '../../config';
+
+const site = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'AranTech services',
+    itemListElement: services.map((s, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: `${site}/services/${s.slug}/`,
+      name: s.name,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+      { '@type': 'ListItem', position: 2, name: 'Services', item: `${site}/services/` },
+    ],
+  },
+];
+---
+<Base
+  title="Services: AI Automation, CRM, ERP, Websites & AI Video"
+  description="AI process automation, CRM and ERP development, AI-ready websites and AI video production, plus integrations, internal tools, dashboards, apps and more."
+  jsonLd={jsonLd}
+>
+  <PageHero
+    label="Services"
+    title="Everything we build, in one place."
+    lede="Five core services, and a long list of things we do around them. Most clients start with one problem and a fixed-scope pilot."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Services' }]}
+  />
+
+  <section class="container" aria-label="Core services">
+    <ServiceIndex headingLevel="h2" />
+  </section>
+
+  <section class="section container" id="capabilities" aria-labelledby="caps-title">
+    <div class="section-head">
+      <p class="label"><b>Everything else</b></p>
+      <h2 id="caps-title">If it’s software, data or AI, ask.</h2>
+      <p>These usually come alongside a core project, and any of them can be a project in its own right.</p>
+    </div>
+    <Capabilities />
+  </section>
+
+  <section class="section container proc-sec" aria-labelledby="proc-title">
+    <div class="section-head">
+      <p class="label"><b>How a project runs</b></p>
+      <h2 id="proc-title">The same four steps, whatever we’re building.</h2>
+    </div>
+    <Process />
+  </section>
+
+  <CTA />
+</Base>
+
+<style>
+  .proc-sec {
+    padding-top: 0;
+  }
+</style>

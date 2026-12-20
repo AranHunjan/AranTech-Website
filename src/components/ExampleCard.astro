@@ -1,0 +1,76 @@
+---
+import ConceptVisual from './ConceptVisual.astro';
+import { serviceBySlug } from '../data/services';
+import type { Example } from '../data/examples';
+
+interface Props { example: Example; large?: boolean; headingLevel?: 'h2' | 'h3' }
+const { example, large = false, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const tags = example.services.map((s) => serviceBySlug(s)?.name).filter(Boolean);
+---
+<article class:list={['ex', { large }]}>
+  <a href={`/examples/#${example.slug}`} class="ex-link">
+    <ConceptVisual type={example.visual} size={large ? 'lg' : 'md'} />
+    <div class="ex-body">
+      <div class="ex-meta mono">
+        <span class="kind">{example.kind === 'concept' ? 'Concept' : 'Client work'}</span>
+        <span>{example.sector}</span>
+      </div>
+      <H class="ex-title">{example.title}</H>
+      <p class="ex-sum">{example.summary}</p>
+      <ul class="chips" role="list">{tags.map((t) => <li class="chip">{t}</li>)}</ul>
+    </div>
+  </a>
+</article>
+
+<style>
+  .ex-link {
+    display: grid;
+    gap: 22px;
+    text-decoration: none;
+  }
+  .ex-link :global(.cv) {
+    transition: transform 0.7s var(--ease);
+  }
+  .ex-link:hover :global(.cv) {
+    transform: scale(0.985);
+  }
+  .ex-body {
+    display: grid;
+    gap: 12px;
+  }
+  .ex-meta {
+    display: flex;
+    gap: 14px;
+    font-size: 0.74rem;
+    color: var(--night-ink-3);
+  }
+  .kind {
+    color: var(--signal-2);
+  }
+  .ex-title {
+    font-size: var(--step-2);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .large .ex-link {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--gutter);
+    align-items: center;
+  }
+  .large .ex-title {
+    font-size: var(--step-3);
+  }
+  @media (max-width: 900px) {
+    .large .ex-link {
+      grid-template-columns: 1fr;
+    }
+  }
+  .ex-sum {
+    color: var(--night-ink-2);
+    max-width: 52ch;
+  }
+  .chips {
+    margin-top: 4px;
+  }
+</style>
