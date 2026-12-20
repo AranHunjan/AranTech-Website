@@ -6,9 +6,9 @@ The site is written for owners with no tech background. Plain-English names come
 
 Built with [Astro](https://astro.build) as a fully static site. No UI framework, hand-written CSS, and a few small scripts.
 
-## Before you launch
+## Site settings
 
-Open `src/config.ts` and set:
+The site is configured for `https://arantech.ca` and `aran@arantech.ca`. To change them, edit `src/config.ts`:
 
 | Setting | What it does |
 | --- | --- |
