@@ -78,9 +78,14 @@ const jsonLd = [
           </div>
           <div class="ship-sum">
             <p>{ex.summary}</p>
-            {ex.results && ex.results.length > 0 && (
+            {ex.quote ? (
+              <figure class="ship-quote">
+                <blockquote><p>“{ex.quote.text}”</p></blockquote>
+                <figcaption class="mono">{ex.quote.who}</figcaption>
+              </figure>
+            ) : ex.results && ex.results.length > 0 ? (
               <p class="ship-result"><span class="mono">What changed</span> {ex.results.join(' ')}</p>
-            )}
+            ) : null}
           </div>
           <div class="ship-links">
             {ex.url && (
@@ -261,6 +266,24 @@ const jsonLd = [
     display: grid;
     gap: 8px;
     color: var(--ink-2);
+  }
+  .ship-quote {
+    margin: 4px 0 0;
+    padding-left: 16px;
+    border-left: 2px solid var(--signal);
+  }
+  .ship-quote blockquote {
+    margin: 0;
+  }
+  .ship-quote p {
+    color: var(--ink);
+    font-weight: 500;
+    line-height: 1.45;
+  }
+  .ship-quote figcaption {
+    margin-top: 8px;
+    font-size: 0.78rem;
+    color: var(--ink-3);
   }
   .ship-result {
     color: var(--ink);

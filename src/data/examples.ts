@@ -25,6 +25,8 @@ export type Example = {
   results?: string[];
   /** What's planned next with this client */
   next?: string;
+  /** The client's own words, used with permission (lightly edited for grammar only) */
+  quote?: { text: string; who: string };
   visual: 'flow' | 'pipeline' | 'stock' | 'chat' | 'frames' | 'site';
 };
 
@@ -51,6 +53,10 @@ export const examples: Example[] = [
       'Quote requests now come in almost every day.',
     ],
     next: 'A cake builder, so customers can design their own cakes right on the website.',
+    quote: {
+      text: 'For the first couple of weeks after the website launched, not much changed, and I was a little discouraged. But once the first order came in, my dashboard filled up with quote requests and orders booked two months ahead.',
+      who: 'Owner, Crumbs & Cravings',
+    },
     url: 'https://crumbsandcravings.ca',
     visual: 'site',
   },

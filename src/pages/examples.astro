@@ -69,6 +69,12 @@ const tags = (ex: Example) => ex.services.map((s) => serviceBySlug(s)?.chip).fil
                 <h3 class="mono">What we built</h3>
                 <ol role="list">{ex.build.map((b) => <li>{b}</li>)}</ol>
               </div>
+              {ex.quote && (
+                <figure class="quote">
+                  <blockquote><p>“{ex.quote.text}”</p></blockquote>
+                  <figcaption class="mono">{ex.quote.who}</figcaption>
+                </figure>
+              )}
               {ex.results && ex.results.length > 0 && (
                 <div class="block results">
                   <h3 class="mono">What changed, according to the owner</h3>
@@ -161,6 +167,38 @@ const tags = (ex: Example) => ex.services.map((s) => serviceBySlug(s)?.chip).fil
   }
   .visit {
     justify-self: start;
+  }
+  .quote {
+    margin: 0;
+    padding: 24px 26px;
+    border-radius: var(--radius-m);
+    background: #fff;
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      0 18px 40px -30px rgb(13 14 16 / 0.35);
+  }
+  .quote blockquote {
+    margin: 0;
+  }
+  .quote p {
+    font-size: var(--step-1);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .quote figcaption {
+    margin-top: 14px;
+    font-size: 0.8rem;
+    color: var(--ink-3);
+  }
+  .quote figcaption::before {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 1px;
+    margin-right: 10px;
+    vertical-align: middle;
+    background: var(--signal);
   }
   .results ul {
     list-style: none;
