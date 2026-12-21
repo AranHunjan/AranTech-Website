@@ -30,17 +30,18 @@ import { SITE } from '../config';
 
       <h2>The website assistant</h2>
       <p>
-        The assistant is an AI. To write its replies, the messages you type are sent to our AI provider, Anthropic, through
-        their API. Under Anthropic’s commercial terms, these conversations are not used to train their AI models.
+        The assistant is an AI. Its replies are written by an open AI model (Google’s Gemma) running on Cloudflare Workers
+        AI, the same provider that hosts this website. Cloudflare says it doesn’t keep your messages once the reply is
+        written, and doesn’t use them to train AI models.
       </p>
       <p>
         Your conversation is kept in your browser only for your current visit, so it survives moving between pages. Closing
-        the tab clears it.
+        the tab clears it. We don’t store chats, and we can’t see them unless you send one to us.
       </p>
       <p>
-        If you ask the assistant to pass your enquiry to us, and only then, we receive an email with your name, the contact
-        details you gave, your business name if you gave it, a short summary and the conversation. A person on our team reads
-        it and replies.
+        If you use “Send this chat to the team”, and only then, we receive an email with your name, the email address or
+        phone number you gave, your business name if you gave it, and the conversation. A person on our team reads it and
+        replies.
       </p>
       <p>Please don’t share passwords, card numbers, banking details or health information in the chat.</p>
 

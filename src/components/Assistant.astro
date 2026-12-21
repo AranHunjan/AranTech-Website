@@ -1,7 +1,8 @@
 ---
 /**
- * Website assistant. Hidden until /api/chat reports that it's configured, so
- * the site never shows a chat that can't answer.
+ * Website assistant. Hidden until /api/chat reports that it's switched on, so
+ * the site never shows a chat that can't answer. The AI only replies; the
+ * visitor sends the conversation to the team themselves with the hand-off form.
  */
 import Logo from './Logo.astro';
 
@@ -39,6 +40,33 @@ const starters = [
     <div class="ast-starters" data-ast-starters>
       {starters.map((s) => <button type="button" class="ast-starter" data-starter={s}>{s}</button>)}
     </div>
+
+    <div class="ast-handoff" data-ast-handoff hidden>
+      <span>Want a person to follow up?</span>
+      <button type="button" data-ast-lead-open>Send this chat to the team</button>
+    </div>
+
+    <form class="ast-lead" data-ast-lead hidden novalidate>
+      <p class="ast-lead-title">Send this chat to the team</p>
+      <label>
+        <span>Your name</span>
+        <input name="name" autocomplete="name" maxlength="120" required />
+      </label>
+      <label>
+        <span>Email or phone</span>
+        <input name="contact" autocomplete="email" maxlength="200" required />
+      </label>
+      <label>
+        <span>Business name <em>(optional)</em></span>
+        <input name="business" autocomplete="organization" maxlength="200" />
+      </label>
+      <p class="ast-lead-err" role="alert" data-ast-lead-err></p>
+      <p class="ast-lead-fine">The team gets this conversation and these details, and nothing else.</p>
+      <div class="ast-lead-actions">
+        <button type="button" class="ast-lead-back" data-ast-lead-cancel>Back</button>
+        <button type="submit" class="ast-lead-send" data-ast-lead-send>Send</button>
+      </div>
+    </form>
 
     <form class="ast-form" data-ast-form>
       <label class="visually-hidden" for="ast-input">Your message</label>
@@ -102,7 +130,7 @@ const starters = [
     --g-blur: 14px;
     --g-radius: 24px;
     display: grid;
-    grid-template-rows: auto 1fr auto auto auto;
+    grid-template-rows: auto 1fr auto auto auto auto;
     width: min(400px, calc(100vw - 24px));
     height: min(620px, calc(100dvh - 110px));
     overflow: hidden;
@@ -255,6 +283,114 @@ const starters = [
     background: #fff;
   }
 
+  .ast-handoff {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--line);
+    font-size: 0.84rem;
+    color: var(--ink-3);
+  }
+  .ast-handoff[hidden],
+  .ast-lead[hidden],
+  .ast-form[hidden] {
+    display: none;
+  }
+  .ast-handoff button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .ast-handoff button:hover {
+    color: var(--signal-ink);
+  }
+
+  .ast-lead {
+    display: grid;
+    gap: 8px;
+    margin: 0 12px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+  .ast-lead-title {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .ast-lead label {
+    display: grid;
+    gap: 3px;
+    font-size: 0.8rem;
+    color: var(--ink-2);
+  }
+  .ast-lead em {
+    font-style: normal;
+    color: var(--ink-3);
+  }
+  .ast-lead input {
+    height: 38px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    font-size: 16px; /* 16px or more stops iPhones zooming in on focus */
+  }
+  .ast-lead input:focus {
+    outline: none;
+    box-shadow:
+      inset 0 0 0 1.5px var(--ink),
+      0 0 0 4px rgb(13 14 16 / 0.06);
+  }
+  .ast-lead-err {
+    font-size: 0.84rem;
+    color: var(--signal-ink);
+  }
+  .ast-lead-err:empty {
+    display: none;
+  }
+  .ast-lead-fine {
+    font-size: 0.76rem;
+    line-height: 1.4;
+    color: var(--ink-3);
+  }
+  .ast-lead-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .ast-lead-actions button {
+    height: 38px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .ast-lead-back {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+  .ast-lead-send {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .ast-lead-send:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
   .ast-form {
     display: flex;
     align-items: flex-end;
@@ -277,7 +413,7 @@ const starters = [
     padding: 6px 6px;
     border: 0;
     background: transparent;
-    font-size: 0.95rem;
+    font-size: 16px; /* 16px or more stops iPhones zooming in on focus */
     line-height: 1.4;
     resize: none;
   }
@@ -341,33 +477,49 @@ const starters = [
   import { SITE } from '../config';
 
   type Turn = { role: 'user' | 'assistant'; content: string };
-  type State = { messages: Turn[]; submitted: boolean; open: boolean };
+  type State = { messages: Turn[]; submitted: boolean; open: boolean; lead: boolean };
+  type Status = { ok: boolean; enquiries: boolean };
 
   const KEY = 'arantech-assistant';
-  const STATUS = 'arantech-assistant-ok';
+  const STATUS = 'arantech-assistant-status';
   const GREETING =
     'Hi! What’s taking up too much of your time at work? Describe it in your own words, and I’ll tell you honestly whether it’s something we can help with.';
+  const EMAIL = /^[^\s@<>,;:"]{1,64}@[^\s@<>,;:"]{1,190}\.[a-z]{2,}$/i;
+  const PHONE = /^[+()\d][\d\s().-]{6,20}$/;
 
   const root = document.querySelector<HTMLElement>('[data-assistant]');
   if (root) {
-    const launch = root.querySelector<HTMLButtonElement>('[data-ast-open]')!;
-    const panel = root.querySelector<HTMLElement>('[data-ast-panel]')!;
-    const log = root.querySelector<HTMLOListElement>('[data-ast-log]')!;
-    const form = root.querySelector<HTMLFormElement>('[data-ast-form]')!;
-    const input = root.querySelector<HTMLTextAreaElement>('[data-ast-input]')!;
-    const send = root.querySelector<HTMLButtonElement>('[data-ast-send]')!;
-    const starters = root.querySelector<HTMLElement>('[data-ast-starters]')!;
+    const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
+    const launch = $<HTMLButtonElement>('[data-ast-open]');
+    const panel = $<HTMLElement>('[data-ast-panel]');
+    const log = $<HTMLOListElement>('[data-ast-log]');
+    const form = $<HTMLFormElement>('[data-ast-form]');
+    const input = $<HTMLTextAreaElement>('[data-ast-input]');
+    const send = $<HTMLButtonElement>('[data-ast-send]');
+    const starters = $<HTMLElement>('[data-ast-starters]');
+    const handoff = $<HTMLElement>('[data-ast-handoff]');
+    const lead = $<HTMLFormElement>('[data-ast-lead]');
+    const leadErr = $<HTMLElement>('[data-ast-lead-err]');
+    const leadSend = $<HTMLButtonElement>('[data-ast-lead-send]');
     let busy = false;
+    let status: Status = { ok: false, enquiries: false };
 
+    const fresh = (open: boolean): State => ({
+      messages: [{ role: 'assistant', content: GREETING }],
+      submitted: false,
+      open,
+      lead: false,
+    });
     const load = (): State => {
       try {
         const s = JSON.parse(sessionStorage.getItem(KEY) ?? '');
-        if (Array.isArray(s.messages)) return s;
+        if (Array.isArray(s.messages)) return { ...fresh(false), ...s };
       } catch {}
-      return { messages: [{ role: 'assistant', content: GREETING }], submitted: false, open: false };
+      return fresh(false);
     };
     let state = load();
     const save = () => sessionStorage.setItem(KEY, JSON.stringify(state));
+    const hasAsked = () => state.messages.some((m) => m.role === 'user');
 
     const escape = (s: string) =>
       s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -375,11 +527,10 @@ const starters = [
     const linkify = (s: string) =>
       escape(s)
         .replace(
-          /(^|[\s(])(\/(?:[a-z0-9-]+\/)+(?:#[a-z0-9-]+)?)(?=[\s).,!?;:]|$)/gi,
-          (_, pre, path) => `${pre}<a href="${path}">${path}</a>`,
+          /(^|[\s(])(\/(?:[a-z0-9-]+\/)*(?:#[a-z0-9-]+)?)(?=[\s).,!?;:]|$)/gi,
+          (m, pre, path) => (path.length > 1 ? `${pre}<a href="${path}">${path}</a>` : m),
         )
-        .replace(new RegExp(SITE.email.replace(/[.]/g, '\\.'), 'g'), `<a href="mailto:${SITE.email}">${SITE.email}</a>`)
-        .replace(/\*\*(.+?)\*\*/g, '$1');
+        .replace(new RegExp(SITE.email.replace(/[.]/g, '\\.'), 'g'), `<a href="mailto:${SITE.email}">${SITE.email}</a>`);
 
     const bubble = (cls: string, html: string) => {
       const li = document.createElement('li');
@@ -389,11 +540,21 @@ const starters = [
       log.scrollTop = log.scrollHeight;
       return li;
     };
+
+    // Which controls show under the conversation.
+    const sync = () => {
+      const asked = hasAsked();
+      starters.hidden = asked || state.lead;
+      handoff.hidden = !asked || state.submitted || state.lead || busy;
+      lead.hidden = !state.lead;
+      form.hidden = state.lead;
+      log.scrollTop = log.scrollHeight;
+    };
     const render = () => {
       log.innerHTML = '';
       for (const m of state.messages) bubble(m.role === 'user' ? 'me' : 'bot', m.role === 'user' ? escape(m.content) : linkify(m.content));
-      if (state.submitted) bubble('sent', 'Your enquiry was sent to the team. They usually reply within one working day.');
-      starters.hidden = state.messages.some((m) => m.role === 'user');
+      if (state.submitted) bubble('sent', 'Sent. The team has your conversation and will get back to you, usually within one working day.');
+      sync();
     };
 
     const setOpen = (open: boolean) => {
@@ -403,7 +564,7 @@ const starters = [
       launch.setAttribute('aria-expanded', String(open));
       if (open) {
         render();
-        requestAnimationFrame(() => input.focus());
+        requestAnimationFrame(() => (state.lead ? lead.querySelector('input') : input)?.focus());
       } else {
         launch.focus();
       }
@@ -426,6 +587,11 @@ const starters = [
       grow();
       const typing = bubble('bot typing', '<i></i><i></i><i></i>');
       typing.setAttribute('aria-label', 'The assistant is typing');
+      const giveBack = () => {
+        state.messages.pop(); // let them resend the same message
+        input.value = content;
+        grow();
+      };
       try {
         const res = await fetch('/api/chat', {
           method: 'POST',
@@ -434,28 +600,88 @@ const starters = [
         });
         const data = await res.json().catch(() => ({}));
         typing.remove();
-        if (!res.ok || typeof data.reply !== 'string') {
-          bubble('note', escape(data.error ?? 'Something went wrong. Please try again, or email ') + (data.error ? '' : linkify(SITE.email) + '.'));
-          state.messages.pop(); // let them resend the same message
-          input.value = content;
-          grow();
-        } else {
+        if (res.ok && typeof data.reply === 'string') {
           state.messages.push({ role: 'assistant', content: data.reply });
-          if (data.submitted) state.submitted = true;
           render();
+        } else {
+          // When the assistant is out for the day, keep the message so it can go to the team.
+          if (data.code !== 'daily_limit') giveBack();
+          bubble('note', data.error ? linkify(data.error) : `Something went wrong. Please try again, or email ${linkify(SITE.email)}.`);
         }
       } catch {
         typing.remove();
+        giveBack();
         bubble('note', `I couldn’t reach the server. Check your connection, or email ${linkify(SITE.email)}.`);
-        state.messages.pop();
-        input.value = content;
-        grow();
       } finally {
         save();
         busy = false;
         send.disabled = false;
+        sync();
       }
     }
+
+    // Without email set up on the server, hand off through the visitor's own email app.
+    const mailtoLink = () => {
+      const lines = state.messages
+        .filter((m, i) => !(i === 0 && m.role === 'assistant'))
+        .map((m) => `${m.role === 'user' ? 'Me' : 'Assistant'}: ${m.content}`);
+      let body = `Hi AranTech,\n\nI was chatting with your website assistant:\n\n${lines.join('\n\n')}\n\n`;
+      if (body.length > 1800) body = `${body.slice(0, 1800)}…\n\n`;
+      return `mailto:${SITE.email}?subject=${encodeURIComponent('Enquiry from your website')}&body=${encodeURIComponent(body)}`;
+    };
+
+    const openLead = (open: boolean) => {
+      if (open && !status.enquiries) {
+        location.href = mailtoLink();
+        return;
+      }
+      state.lead = open;
+      leadErr.textContent = '';
+      save();
+      sync();
+      requestAnimationFrame(() => (open ? lead.querySelector('input') : input)?.focus());
+    };
+
+    lead.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = new FormData(lead);
+      const name = String(data.get('name') ?? '').trim();
+      const contact = String(data.get('contact') ?? '').trim();
+      const business = String(data.get('business') ?? '').trim();
+      if (!name) return void (leadErr.textContent = 'Please add your name.');
+      if (!EMAIL.test(contact) && !PHONE.test(contact)) {
+        return void (leadErr.textContent = 'Please add an email address or phone number we can reach you on.');
+      }
+      leadErr.textContent = '';
+      leadSend.disabled = true;
+      leadSend.textContent = 'Sending…';
+      try {
+        const res = await fetch('/api/enquiry', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ name, contact, business, messages: state.messages }),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (res.ok && out.ok) {
+          state.submitted = true;
+          state.lead = false;
+          lead.reset();
+          save();
+          render();
+          input.focus();
+        } else {
+          leadErr.innerHTML = out.error ? linkify(out.error) : `Sending failed. Please email ${linkify(SITE.email)} instead.`;
+        }
+      } catch {
+        leadErr.innerHTML = `I couldn’t reach the server. Check your connection, or email ${linkify(SITE.email)}.`;
+      } finally {
+        leadSend.disabled = false;
+        leadSend.textContent = 'Send';
+      }
+    });
+    lead.addEventListener('input', () => (leadErr.textContent = ''));
+    $('[data-ast-lead-open]').addEventListener('click', () => openLead(true));
+    $('[data-ast-lead-cancel]').addEventListener('click', () => openLead(false));
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -473,9 +699,10 @@ const starters = [
       if (b) ask(b.dataset.starter ?? '');
     });
     launch.addEventListener('click', () => setOpen(true));
-    root.querySelector('[data-ast-close]')!.addEventListener('click', () => setOpen(false));
-    root.querySelector('[data-ast-reset]')!.addEventListener('click', () => {
-      state = { messages: [{ role: 'assistant', content: GREETING }], submitted: false, open: true };
+    $('[data-ast-close]').addEventListener('click', () => setOpen(false));
+    $('[data-ast-reset]').addEventListener('click', () => {
+      state = fresh(true);
+      lead.reset();
       save();
       render();
       input.focus();
@@ -490,21 +717,27 @@ const starters = [
       setOpen(true);
     });
 
-    // Show the assistant only once the server confirms it's set up.
-    const enable = () => {
+    // Show the assistant only once the server confirms it's switched on.
+    const enable = (s: Status) => {
+      status = s;
+      if (!s.ok) return;
       root.hidden = false;
       document.documentElement.classList.add('has-assistant');
       if (state.open) setOpen(true);
     };
-    const cached = sessionStorage.getItem(STATUS);
-    if (cached === '1') enable();
-    else if (cached !== '0') {
+    let cached: Status | null = null;
+    try {
+      cached = JSON.parse(sessionStorage.getItem(STATUS) ?? 'null');
+    } catch {}
+    if (cached && typeof cached.ok === 'boolean') enable(cached);
+    else {
       const check = () =>
         fetch('/api/chat', { method: 'GET' })
           .then((r) => (r.ok ? r.json() : { ok: false }))
           .then((d) => {
-            sessionStorage.setItem(STATUS, d.ok ? '1' : '0');
-            if (d.ok) enable();
+            const s: Status = { ok: d.ok === true, enquiries: d.enquiries === true };
+            sessionStorage.setItem(STATUS, JSON.stringify(s));
+            enable(s);
           })
           .catch(() => {});
       if ('requestIdleCallback' in window) requestIdleCallback(check, { timeout: 2500 });

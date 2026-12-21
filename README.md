@@ -61,22 +61,21 @@ node scripts/generate-og.mjs   # needs Playwright + Chromium
 
 ## Website assistant
 
-A chat assistant (bottom-right on every page) helps visitors work out whether AranTech can help, and with their permission emails their enquiry to you.
+A chat assistant (bottom-right on every page) helps visitors work out whether AranTech can help. When they want a person to follow up, they tap **Send this chat to the team**, add their name and an email or phone number, and the conversation is emailed to you.
 
-- **Code:** `worker/` runs on Cloudflare at `/api/chat`. The assistant's instructions and knowledge are built from the site's own data files (`worker/knowledge.ts`), so editing services, guides or FAQs updates what it knows.
-- **Model:** Claude Opus 5.5 through the Anthropic API, with prompt caching and Anthropic's built-in refusal fallback turned on. Set `CLAUDE_MODEL` to `claude-haiku-5-5` for a much cheaper model.
-- **Safety:** it only uses the site's facts, never invents prices or results, asks before sending anything, and only sends to your inbox. Requests are size-limited and rate-limited.
-- **Hidden until configured:** the chat button only appears once the Worker has an API key.
+- **Code:** `worker/` runs on Cloudflare at `/api/chat` (replies) and `/api/enquiry` (emails the chat). The assistant's instructions and knowledge are built from the site's own data files (`worker/knowledge.ts`), so editing services, guides or FAQs updates what it knows.
+- **Model and cost:** Google's Gemma 4 (`@cf/google/gemma-4-26b-a4b-it`) on Cloudflare Workers AI, using the free daily allowance of 10,000 Neurons. Each reply uses about 60 Neurons, so that covers roughly 150 replies a day. On the Workers Free plan you can't be charged: if the allowance runs out, the assistant pauses until it resets at 00:00 UTC (7 pm Eastern, 8 pm in summer), and visitors can still send their chat to the team. Usage is under **AI → Workers AI** in the dashboard.
+- **Safety:** the AI only writes replies. It can't send anything and never sees contact details; the visitor sends the chat themselves. It only uses the site's facts and never invents prices or results. Requests are size-limited and rate-limited.
 
-To switch it on, in Cloudflare go to **Workers & Pages → arantech-website → Settings → Variables and Secrets** and add:
+Setup, in Cloudflare under **Workers & Pages → arantech-website → Settings → Variables and Secrets**:
 
 | Name | Type | Value |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | Secret | An API key from the Claude Console (console.anthropic.com) |
 | `LEAD_TO` | Text | The inbox that receives enquiries. It must be a **verified destination address** in Email Routing. |
-| `CLAUDE_MODEL` | Text | Optional, e.g. `claude-haiku-5-5` |
+| `AI_MODEL` | Text | Optional. Another Workers AI text model, e.g. `@cf/zai-org/glm-4.7-flash` |
+| `ASSISTANT` | Text | Optional. `off` hides the assistant without a redeploy. |
 
-Then redeploy. Set a monthly spend limit in the Claude Console.
+Until `LEAD_TO` is set, "Send this chat to the team" opens the visitor's own email app with the conversation filled in.
 
 ## Deploying
 

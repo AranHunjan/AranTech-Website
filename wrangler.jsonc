@@ -1,21 +1,21 @@
 // Cloudflare Worker: serves the built site from ./dist and runs the
-// website assistant at /api/chat (worker/index.ts).
+// website assistant at /api/chat and /api/enquiry (worker/index.ts).
 //
-// Set these in the dashboard (Workers & Pages → arantech-website → Settings):
-//   ANTHROPIC_API_KEY  (secret)  Claude API key
-//   LEAD_TO            (text)    verified Email Routing destination for enquiries
+// The assistant runs on Workers AI's free daily allowance ("ai" below).
+// Set this in the dashboard (Workers & Pages → arantech-website → Settings):
+//   LEAD_TO  (text)  verified Email Routing destination for enquiries
 // Dashboard variables survive deploys because of "keep_vars".
 {
   "name": "arantech-website",
   "main": "./worker/index.ts",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
+  "ai": { "binding": "AI" },
   "send_email": [{ "name": "LEAD_EMAIL" }],
   "vars": {
     "LEAD_FROM": "assistant@arantech.ca"
