@@ -1,0 +1,338 @@
+---
+/**
+ * A drafting-tool cursor for mouse and trackpad users.
+ *
+ * - A centre dot and four corner brackets that invert against whatever is
+ *   underneath, so they read on paper, ink and glass alike.
+ * - Over a link or button the brackets snap around it, like selecting an
+ *   object in a drawing program, and the orange output node from the logo
+ *   lights up on the corner.
+ * - A short orange trail routed at right angles on a grid, like the wiring
+ *   on the page. It fades within half a second.
+ * - Over a drawing board, the pointer's coordinates on that board.
+ *
+ * Touch screens, text fields and people who prefer reduced motion keep the
+ * normal cursor. Nothing here takes clicks or focus.
+ */
+---
+<canvas class="cur-trail" aria-hidden="true" data-cursor-trail hidden></canvas>
+<div class="cur" aria-hidden="true" data-cursor hidden>
+  <i class="cur-c"></i><i class="cur-c"></i><i class="cur-c"></i><i class="cur-c"></i>
+  <i class="cur-dot"></i>
+  <span class="cur-xy"></span>
+</div>
+<i class="cur-node" aria-hidden="true" data-cursor-node hidden></i>
+
+<style is:global>
+  html.has-cursor,
+  html.has-cursor * {
+    cursor: none !important;
+  }
+  html.has-cursor :is(input:not([type='checkbox'], [type='radio'], [type='button'], [type='submit']), textarea, select, [contenteditable='true']) {
+    cursor: auto !important;
+  }
+
+  .cur-trail,
+  .cur,
+  .cur-node {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+  .cur-trail[hidden],
+  .cur[hidden],
+  .cur-node[hidden] {
+    display: none;
+  }
+  .cur-trail {
+    z-index: 9997;
+    width: 100%;
+    height: 100%;
+  }
+  /* White blended by difference reads dark on paper and light on ink. */
+  .cur {
+    z-index: 9998;
+    inset: auto;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    mix-blend-mode: difference;
+    transition: opacity 0.2s;
+  }
+  .cur > * {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform;
+  }
+  .cur-c {
+    width: 9px;
+    height: 9px;
+    border: 0 solid #fff;
+  }
+  .cur-c:nth-child(1) {
+    border-width: 1.5px 0 0 1.5px;
+  }
+  .cur-c:nth-child(2) {
+    border-width: 1.5px 1.5px 0 0;
+  }
+  .cur-c:nth-child(3) {
+    border-width: 0 0 1.5px 1.5px;
+  }
+  .cur-c:nth-child(4) {
+    border-width: 0 1.5px 1.5px 0;
+  }
+  .cur-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .cur-xy {
+    font: 500 10px/1.35 var(--font-mono);
+    letter-spacing: 0.04em;
+    color: #fff;
+    white-space: pre;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .cur.is-board .cur-xy {
+    opacity: 0.85;
+  }
+  .cur.is-text,
+  .cur.is-away {
+    opacity: 0;
+  }
+  .cur-node {
+    z-index: 9999;
+    inset: auto;
+    left: 0;
+    top: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--signal);
+    box-shadow: 0 0 0 3px rgb(232 72 28 / 0.18);
+    opacity: 0;
+    transition: opacity 0.18s;
+    will-change: transform;
+  }
+  .cur-node.is-on {
+    opacity: 1;
+  }
+  @media print {
+    .cur-trail,
+    .cur,
+    .cur-node {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const layer = document.querySelector<HTMLElement>('[data-cursor]');
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-cursor-trail]');
+  const node = document.querySelector<HTMLElement>('[data-cursor-node]');
+
+  if (layer && canvas && node && fine.matches && !still.matches) {
+    const corners = Array.from(layer.querySelectorAll<HTMLElement>('.cur-c'));
+    const dot = layer.querySelector<HTMLElement>('.cur-dot')!;
+    const xy = layer.querySelector<HTMLElement>('.cur-xy')!;
+    const ctx = canvas.getContext('2d')!;
+
+    const SNAP = 'a[href], button:not(:disabled), [role="button"], summary, label[for], select';
+    const TEXT =
+      'input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"]), textarea, select, [contenteditable="true"]';
+    const GRID = 10; // trail grid, px
+    const LIFE = 450; // trail lifetime, ms
+    const IDLE = 26; // bracket box when not snapped
+    const C = 9; // corner size
+
+    let px = -100;
+    let py = -100;
+    let started = false;
+    let down = false;
+    let snapEl: Element | null = null;
+    let boards: Element[] = [];
+    // the bracket box, eased toward its target
+    const box = { x: -100, y: -100, w: IDLE, h: IDLE };
+    const trail: { x: number; y: number; t: number }[] = [];
+    let raf = 0;
+    let last = performance.now();
+    let dpr = 1;
+
+    const size = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(innerWidth * dpr);
+      canvas.height = Math.round(innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    const findBoards = () => {
+      boards = Array.from(document.querySelectorAll('.schematic'));
+    };
+
+    const setTarget = (el: Element | null) => {
+      if (el?.closest(TEXT)) {
+        layer.classList.add('is-text');
+        snapEl = null;
+        return;
+      }
+      layer.classList.remove('is-text');
+      const hit = el?.closest(SNAP) ?? null;
+      if (hit) {
+        const r = hit.getBoundingClientRect();
+        snapEl = r.width <= 720 && r.height <= 480 ? hit : null;
+      } else {
+        snapEl = null;
+      }
+    };
+
+    const boardAt = (x: number, y: number) => {
+      for (const b of boards) {
+        const r = b.getBoundingClientRect();
+        if (r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return r;
+      }
+      return null;
+    };
+
+    const pad = (n: number) => String(Math.max(0, Math.round(n))).padStart(4, '0');
+
+    function frame(now: number) {
+      const dt = Math.min(now - last, 64);
+      last = now;
+      const k = 1 - Math.pow(1 - 0.3, dt / 16.7);
+
+      // where the brackets want to be
+      let tx = px;
+      let ty = py;
+      let tw = IDLE - (down ? 8 : 0);
+      let th = tw;
+      if (snapEl?.isConnected) {
+        const r = snapEl.getBoundingClientRect();
+        const p = down ? 3 : 6;
+        tx = r.left + r.width / 2;
+        ty = r.top + r.height / 2;
+        tw = Math.max(r.width + p * 2, 24);
+        th = Math.max(r.height + p * 2, 24);
+      } else if (snapEl) {
+        snapEl = null;
+      }
+      box.x += (tx - box.x) * k;
+      box.y += (ty - box.y) * k;
+      box.w += (tw - box.w) * k;
+      box.h += (th - box.h) * k;
+
+      const l = box.x - box.w / 2;
+      const t = box.y - box.h / 2;
+      const r = box.x + box.w / 2 - C;
+      const b = box.y + box.h / 2 - C;
+      corners[0].style.transform = `translate3d(${l}px, ${t}px, 0)`;
+      corners[1].style.transform = `translate3d(${r}px, ${t}px, 0)`;
+      corners[2].style.transform = `translate3d(${l}px, ${b}px, 0)`;
+      corners[3].style.transform = `translate3d(${r}px, ${b}px, 0)`;
+      dot.style.transform = `translate3d(${px - 3}px, ${py - 3}px, 0) scale(${down ? 0.6 : snapEl ? 0.8 : 1})`;
+      node.style.transform = `translate3d(${r + C - 4}px, ${t - 3}px, 0)`;
+      node.classList.toggle('is-on', Boolean(snapEl));
+
+      const board = snapEl ? null : boardAt(px, py);
+      layer.classList.toggle('is-board', Boolean(board));
+      if (board) {
+        xy.textContent = `X ${pad(px - board.left)}\nY ${pad(py - board.top)}`;
+        xy.style.transform = `translate3d(${px + 16}px, ${py + 14}px, 0)`;
+      }
+
+      // the trail: grid points joined at right angles, fading with age
+      while (trail.length && now - trail[0].t > LIFE) trail.shift();
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      ctx.lineWidth = 1.5;
+      ctx.lineCap = 'square';
+      for (let i = 1; i < trail.length; i++) {
+        const a = trail[i - 1];
+        const c = trail[i];
+        const alpha = Math.pow(1 - (now - c.t) / LIFE, 1.6) * 0.85;
+        if (alpha <= 0) continue;
+        ctx.strokeStyle = `rgba(232, 72, 28, ${alpha})`;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(c.x, a.y);
+        ctx.lineTo(c.x, c.y);
+        ctx.stroke();
+        if (a.x !== c.x && a.y !== c.y) {
+          ctx.fillStyle = `rgba(232, 72, 28, ${alpha})`;
+          ctx.fillRect(c.x - 1.5, a.y - 1.5, 3, 3);
+        }
+      }
+
+      const settled =
+        !trail.length &&
+        Math.abs(tx - box.x) < 0.2 &&
+        Math.abs(ty - box.y) < 0.2 &&
+        Math.abs(tw - box.w) < 0.2 &&
+        Math.abs(th - box.h) < 0.2;
+      raf = settled ? 0 : requestAnimationFrame(frame);
+    }
+    const wake = () => {
+      if (!raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      px = e.clientX;
+      py = e.clientY;
+      if (!started) {
+        started = true;
+        box.x = px;
+        box.y = py;
+        size();
+        findBoards();
+        layer.hidden = false;
+        canvas.hidden = false;
+        node.hidden = false;
+        document.documentElement.classList.add('has-cursor');
+      }
+      layer.classList.remove('is-away');
+      const qx = Math.round(px / GRID) * GRID;
+      const qy = Math.round(py / GRID) * GRID;
+      const end = trail[trail.length - 1];
+      if (!end || end.x !== qx || end.y !== qy) trail.push({ x: qx, y: qy, t: performance.now() });
+      if (trail.length > 80) trail.shift();
+      wake();
+    };
+
+    addEventListener('pointermove', onMove, { passive: true });
+    addEventListener('pointerover', (e) => {
+      if (e.pointerType === 'mouse') setTarget(e.target as Element);
+    });
+    addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      down = true;
+      wake();
+    });
+    addEventListener('pointerup', () => {
+      down = false;
+      wake();
+    });
+    document.documentElement.addEventListener('mouseleave', () => layer.classList.add('is-away'));
+    addEventListener('blur', () => layer.classList.add('is-away'));
+    addEventListener('resize', () => {
+      size();
+      wake();
+    });
+    // scrolling moves things under a still pointer
+    addEventListener(
+      'scroll',
+      () => {
+        if (!started) return;
+        setTarget(document.elementFromPoint(px, py));
+        wake();
+      },
+      { passive: true, capture: true },
+    );
+  }
+</script>
