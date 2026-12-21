@@ -1,18 +1,23 @@
 ---
 /**
- * A drafting-tool cursor for mouse and trackpad users.
+ * A drafting-tool cursor.
  *
+ * Mouse and trackpad:
  * - A centre dot and four corner brackets that invert against whatever is
  *   underneath, so they read on paper, ink and glass alike.
  * - Over a link or button the brackets snap around it, like selecting an
  *   object in a drawing program, and the orange output node from the logo
  *   lights up on the corner.
- * - A short orange trail routed at right angles on a grid, like the wiring
- *   on the page. It fades within half a second.
+ * - A faint orange trail routed at right angles on a grid, like the wiring
+ *   on the page. It fades within a third of a second.
  * - Over a drawing board, the pointer's coordinates on that board.
  *
- * Touch screens, text fields and people who prefer reduced motion keep the
- * normal cursor. Nothing here takes clicks or focus.
+ * Touch: the same pieces as feedback under the finger. A tap on a link or
+ * button snaps the brackets around it, and dragging or scrolling leaves the
+ * faint trail. Everything fades shortly after the finger lifts.
+ *
+ * Text fields keep the normal text cursor, and people who prefer reduced
+ * motion get none of this. Nothing here takes clicks, taps or focus.
  */
 ---
 <canvas class="cur-trail" aria-hidden="true" data-cursor-trail hidden></canvas>
@@ -131,13 +136,12 @@
 </style>
 
 <script>
-  const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const layer = document.querySelector<HTMLElement>('[data-cursor]');
   const canvas = document.querySelector<HTMLCanvasElement>('[data-cursor-trail]');
   const node = document.querySelector<HTMLElement>('[data-cursor-node]');
 
-  if (layer && canvas && node && fine.matches && !still.matches) {
+  if (layer && canvas && node && !still.matches) {
     const corners = Array.from(layer.querySelectorAll<HTMLElement>('.cur-c'));
     const dot = layer.querySelector<HTMLElement>('.cur-dot')!;
     const xy = layer.querySelector<HTMLElement>('.cur-xy')!;
@@ -146,32 +150,46 @@
     const SNAP = 'a[href], button:not(:disabled), [role="button"], summary, label[for], select';
     const TEXT =
       'input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"]), textarea, select, [contenteditable="true"]';
-    const GRID = 10; // trail grid, px
-    const LIFE = 450; // trail lifetime, ms
+    const GRID = 12; // trail grid, px
+    const LIFE = 300; // trail lifetime, ms
+    const PEAK = 0.45; // trail opacity at its newest point
     const IDLE = 26; // bracket box when not snapped
     const C = 9; // corner size
+    const TAP_HOLD = 420; // how long tap feedback stays after the finger lifts, ms
 
+    let mode: 'mouse' | 'touch' | null = null;
     let px = -100;
     let py = -100;
-    let started = false;
+    let shown = false;
     let down = false;
     let snapEl: Element | null = null;
     let boards: Element[] = [];
+    let touchStart = { x: 0, y: 0 };
+    let fadeTimer = 0;
     // the bracket box, eased toward its target
     const box = { x: -100, y: -100, w: IDLE, h: IDLE };
     const trail: { x: number; y: number; t: number }[] = [];
     let raf = 0;
     let last = performance.now();
-    let dpr = 1;
 
     const size = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(innerWidth * dpr);
       canvas.height = Math.round(innerHeight * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    const findBoards = () => {
-      boards = Array.from(document.querySelectorAll('.schematic'));
+
+    const show = () => {
+      if (!shown) {
+        shown = true;
+        size();
+        boards = Array.from(document.querySelectorAll('.schematic'));
+        layer.hidden = false;
+        canvas.hidden = false;
+        node.hidden = false;
+      }
+      clearTimeout(fadeTimer);
+      layer.classList.remove('is-away');
     };
 
     const setTarget = (el: Element | null) => {
@@ -182,12 +200,8 @@
       }
       layer.classList.remove('is-text');
       const hit = el?.closest(SNAP) ?? null;
-      if (hit) {
-        const r = hit.getBoundingClientRect();
-        snapEl = r.width <= 720 && r.height <= 480 ? hit : null;
-      } else {
-        snapEl = null;
-      }
+      const r = hit?.getBoundingClientRect();
+      snapEl = hit && r && r.width <= 720 && r.height <= 480 ? hit : null;
     };
 
     const boardAt = (x: number, y: number) => {
@@ -200,6 +214,14 @@
 
     const pad = (n: number) => String(Math.max(0, Math.round(n))).padStart(4, '0');
 
+    const addPoint = () => {
+      const qx = Math.round(px / GRID) * GRID;
+      const qy = Math.round(py / GRID) * GRID;
+      const end = trail[trail.length - 1];
+      if (!end || end.x !== qx || end.y !== qy) trail.push({ x: qx, y: qy, t: performance.now() });
+      if (trail.length > 40) trail.shift();
+    };
+
     function frame(now: number) {
       const dt = Math.min(now - last, 64);
       last = now;
@@ -208,7 +230,7 @@
       // where the brackets want to be
       let tx = px;
       let ty = py;
-      let tw = IDLE - (down ? 8 : 0);
+      let tw = IDLE - (down ? 4 : 0); // corners are 9px, so keep a gap between them
       let th = tw;
       if (snapEl?.isConnected) {
         const r = snapEl.getBoundingClientRect();
@@ -235,35 +257,33 @@
       corners[3].style.transform = `translate3d(${r}px, ${b}px, 0)`;
       dot.style.transform = `translate3d(${px - 3}px, ${py - 3}px, 0) scale(${down ? 0.6 : snapEl ? 0.8 : 1})`;
       node.style.transform = `translate3d(${r + C - 4}px, ${t - 3}px, 0)`;
-      node.classList.toggle('is-on', Boolean(snapEl));
+      node.classList.toggle('is-on', Boolean(snapEl) && !layer.classList.contains('is-away'));
 
       const board = snapEl ? null : boardAt(px, py);
       layer.classList.toggle('is-board', Boolean(board));
       if (board) {
         xy.textContent = `X ${pad(px - board.left)}\nY ${pad(py - board.top)}`;
-        xy.style.transform = `translate3d(${px + 16}px, ${py + 14}px, 0)`;
+        // beside a mouse pointer; above a finger, where it isn't covered
+        xy.style.transform =
+          mode === 'touch' ? `translate3d(${px - 22}px, ${py - 64}px, 0)` : `translate3d(${px + 16}px, ${py + 14}px, 0)`;
       }
 
       // the trail: grid points joined at right angles, fading with age
       while (trail.length && now - trail[0].t > LIFE) trail.shift();
       ctx.clearRect(0, 0, innerWidth, innerHeight);
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1;
       ctx.lineCap = 'square';
       for (let i = 1; i < trail.length; i++) {
         const a = trail[i - 1];
         const c = trail[i];
-        const alpha = Math.pow(1 - (now - c.t) / LIFE, 1.6) * 0.85;
-        if (alpha <= 0) continue;
+        const alpha = Math.pow(1 - (now - c.t) / LIFE, 2) * PEAK;
+        if (alpha <= 0.01) continue;
         ctx.strokeStyle = `rgba(232, 72, 28, ${alpha})`;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(c.x, a.y);
         ctx.lineTo(c.x, c.y);
         ctx.stroke();
-        if (a.x !== c.x && a.y !== c.y) {
-          ctx.fillStyle = `rgba(232, 72, 28, ${alpha})`;
-          ctx.fillRect(c.x - 1.5, a.y - 1.5, 3, 3);
-        }
       }
 
       const settled =
@@ -281,31 +301,25 @@
       }
     };
 
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
-      px = e.clientX;
-      py = e.clientY;
-      if (!started) {
-        started = true;
-        box.x = px;
-        box.y = py;
-        size();
-        findBoards();
-        layer.hidden = false;
-        canvas.hidden = false;
-        node.hidden = false;
-        document.documentElement.classList.add('has-cursor');
-      }
-      layer.classList.remove('is-away');
-      const qx = Math.round(px / GRID) * GRID;
-      const qy = Math.round(py / GRID) * GRID;
-      const end = trail[trail.length - 1];
-      if (!end || end.x !== qx || end.y !== qy) trail.push({ x: qx, y: qy, t: performance.now() });
-      if (trail.length > 80) trail.shift();
-      wake();
-    };
-
-    addEventListener('pointermove', onMove, { passive: true });
+    /* Mouse and trackpad: a cursor that's always there. */
+    addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse') return;
+        if (mode !== 'mouse') {
+          mode = 'mouse';
+          box.x = e.clientX;
+          box.y = e.clientY;
+          document.documentElement.classList.add('has-cursor');
+        }
+        px = e.clientX;
+        py = e.clientY;
+        show();
+        addPoint();
+        wake();
+      },
+      { passive: true },
+    );
     addEventListener('pointerover', (e) => {
       if (e.pointerType === 'mouse') setTarget(e.target as Element);
     });
@@ -314,21 +328,80 @@
       down = true;
       wake();
     });
-    addEventListener('pointerup', () => {
+    addEventListener('pointerup', (e) => {
+      if (e.pointerType !== 'mouse') return;
       down = false;
       wake();
     });
-    document.documentElement.addEventListener('mouseleave', () => layer.classList.add('is-away'));
+    document.documentElement.addEventListener('mouseleave', () => {
+      if (mode === 'mouse') layer.classList.add('is-away');
+    });
+
+    /*
+     * Touch: feedback where the finger is. A tap on a link or button snaps
+     * the brackets around it; dragging or scrolling leaves the faint trail.
+     * Touch events keep arriving while the page scrolls; pointer events don't.
+     */
+    addEventListener(
+      'touchstart',
+      (e) => {
+        const f = e.touches[0];
+        if (!f || e.touches.length > 1) return;
+        if (mode === 'mouse') document.documentElement.classList.remove('has-cursor');
+        mode = 'touch';
+        px = f.clientX;
+        py = f.clientY;
+        touchStart = { x: px, y: py };
+        box.x = px;
+        box.y = py;
+        box.w = box.h = IDLE;
+        trail.length = 0;
+        down = true;
+        setTarget(e.target as Element);
+        show();
+        addPoint();
+        wake();
+      },
+      { passive: true },
+    );
+    addEventListener(
+      'touchmove',
+      (e) => {
+        const f = e.touches[0];
+        if (mode !== 'touch' || !f) return;
+        px = f.clientX;
+        py = f.clientY;
+        // once it's a drag or a scroll, it isn't a tap on whatever was under the finger
+        if (snapEl && Math.hypot(px - touchStart.x, py - touchStart.y) > 10) snapEl = null;
+        addPoint();
+        wake();
+      },
+      { passive: true },
+    );
+    const lift = () => {
+      if (mode !== 'touch') return;
+      down = false;
+      wake();
+      clearTimeout(fadeTimer);
+      fadeTimer = window.setTimeout(() => {
+        layer.classList.add('is-away');
+        snapEl = null;
+        wake();
+      }, TAP_HOLD);
+    };
+    addEventListener('touchend', lift, { passive: true });
+    addEventListener('touchcancel', lift, { passive: true });
+
     addEventListener('blur', () => layer.classList.add('is-away'));
     addEventListener('resize', () => {
-      size();
+      if (shown) size();
       wake();
     });
-    // scrolling moves things under a still pointer
+    // scrolling moves things under a still mouse pointer
     addEventListener(
       'scroll',
       () => {
-        if (!started) return;
+        if (mode !== 'mouse') return;
         setTarget(document.elementFromPoint(px, py));
         wake();
       },
