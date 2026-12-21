@@ -41,7 +41,7 @@ export const guides: Guide[] = [
     before:
       'An order arrives by email. Someone reads it, types it into QuickBooks, checks the prices and writes back to confirm. Several minutes, every single order.',
     after:
-      'The order is read, entered, priced and confirmed in seconds. Anything unusual waits for a person to check.',
+      'The order is read, priced and drafted in seconds. Someone approves it with one click before it goes into your books, and anything unusual is flagged first.',
     words: [
       { term: 'Workflow', meaning: 'The list of steps a task follows, from start to finish.' },
       {

@@ -3,7 +3,7 @@
  *
  * Reads a free-text order (a text message, an email, typos and all),
  * matches each line to a catalogue with fuzzy matching, adds prices and
- * sales tax, flags anything uncertain for a person, and drafts the reply.
+ * sales tax, flags anything uncertain, and drafts the order and reply for a person to approve.
  *
  * Runs at build time (for the first render) and in the browser.
  * The supplier, catalogue and customers are fictional demo data.
@@ -406,7 +406,7 @@ export function renderStages(r: Result): string {
     ['Read the message', `Found ${found}`],
     ['Find the products', `${ok} of ${r.lines.length} matched`],
     ['Add prices and tax', r.subtotal ? `${TAX_NAME} applied item by item` : 'Nothing to price yet'],
-    ['Ask a person', rev ? `${rev} line${rev > 1 ? 's' : ''} need${rev > 1 ? '' : 's'} a quick check` : 'Nothing to check'],
+    ['A person approves', rev ? `${rev} line${rev > 1 ? 's' : ''} to check first` : 'One click to approve'],
     ['Write the reply', `Order ${r.orderNo} drafted`],
   ];
   return (
@@ -454,5 +454,5 @@ export function renderOutput(r: Result): string {
       <div><dt>${TAX_NAME}</dt><dd>${money(r.tax)}</dd></div>
       <div class="grand"><dt>Total</dt><dd>${money(r.total)}</dd></div>
     </dl>
-    <div class="reply"><span class="k">Reply, ready to send</span><p>${esc(r.reply)}</p></div>`;
+    <div class="reply"><span class="k">Reply, sent once approved</span><p>${esc(r.reply)}</p></div>`;
 }

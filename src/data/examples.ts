@@ -67,13 +67,13 @@ export const examples: Example[] = [
     sector: 'Food service supply',
     services: ['ai-process-automation', 'erp-development'],
     summary:
-      'Orders arrive by email, text and PDF. Software reads them, matches every line to the product list and creates the invoice and confirmation without anyone retyping a thing.',
+      'Orders arrive by email, text and PDF. Software reads them, matches every line to the product list and drafts the invoice and confirmation without anyone retyping a thing. A person approves each order with one click.',
     problem:
       'A supplier to cafés and restaurants gets orders by email, text message and PDF purchase order. Two people spend most of the day typing them into QuickBooks, and mistakes only show up as wrong deliveries.',
     build: [
       'Software watches the inbox and the text line, and reads every order, even quick, informal messages.',
-      'Each line is matched to the product list. Anything uncertain goes to a one-screen check.',
-      'Confirmed orders become invoices in QuickBooks, with HST worked out item by item.',
+      'Each line is matched to the product list, and every order goes to a one-screen check. Anything uncertain is flagged.',
+      'Approved orders become invoices in QuickBooks, with HST worked out item by item.',
       'The customer gets a confirmation with the delivery date.',
     ],
     stack: ['Email and SMS intake', 'Python', 'AI document reading', 'QuickBooks Online', 'Twilio'],
@@ -147,12 +147,12 @@ export const examples: Example[] = [
     sector: 'Custom cabinet shop',
     services: ['erp-development', 'ai-process-automation'],
     summary:
-      'Materials, jobs and invoicing in one system, synced to QuickBooks, with purchase requests that create themselves when materials run low.',
+      'Materials, jobs and invoicing in one system, synced to QuickBooks, with purchase requests drafted automatically when materials run low, ready for someone to approve.',
     problem:
       'A 40-person cabinet shop tracks materials in one spreadsheet, jobs in another and invoices in QuickBooks. Every month-end is a week of making the three agree.',
     build: [
       'ERPNext for materials, job costing and production, with barcode scanning in the shop.',
-      'Purchase requests created automatically when materials run low.',
+      'Purchase requests drafted automatically when materials run low, for someone to approve.',
       'Invoices and bills synced to QuickBooks, so the bookkeeper keeps working the way they know.',
       'An owner’s dashboard showing the profit on each job and who still owes money.',
     ],

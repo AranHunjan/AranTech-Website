@@ -44,11 +44,11 @@ export const services: Service[] = [
     guide: 'what-is-automation',
     headline: 'Take repetitive tasks off your plate',
     short:
-      'Orders, invoices, reminders and reports that move along by themselves, with a person checking anything important.',
+      'Orders, invoices, reminders and reports that move along by themselves, with a person approving anything that touches money.',
     outcome:
-      'Orders that arrive by email or text go straight into QuickBooks or Xero without retyping, and anything unclear waits for a person.',
+      'Orders that arrive by email or text are entered for you, ready for QuickBooks or Xero. A person on your team approves each one before it goes into your books.',
     intro:
-      'If a task follows the same steps every time, software can probably do it for you: reading an order, entering it, sending the confirmation, updating the report. We build that software, connect it to the tools you already use, and make sure a person still checks anything unusual.',
+      'If a task follows the same steps every time, software can probably do it for you: reading an order, entering it, sending the confirmation, updating the report. We build that software, connect it to the tools you already use, and make sure a person approves anything that touches your money or your customers before it’s final.',
     seoTitle: 'AI Process Automation for Small Businesses',
     seoDescription:
       'We automate repetitive work like order entry, invoicing, follow-ups and reporting for small businesses, using the tools you already have, like QuickBooks, Xero and Shopify.',
@@ -95,7 +95,7 @@ export const services: Service[] = [
     faqs: [
       {
         q: 'Will the AI make mistakes?',
-        a: 'Sometimes, so we plan for it. When the software isn’t confident about something, it stops and asks a person instead of guessing. You choose how careful it should be.',
+        a: 'Sometimes, so we plan for it. Nothing that touches your money is final until a person approves it. When the software isn’t confident about something, it stops and asks instead of guessing, and everything it does is logged, so you can see exactly what it changed.',
       },
       {
         q: 'Do we have to replace the software we use now?',
