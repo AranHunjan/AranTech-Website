@@ -150,9 +150,26 @@ const items = [
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
+  /* Phones: one swipeable row instead of six stacked cards. The next card peeks in. */
   @media (max-width: 600px) {
     .sym {
-      grid-template-columns: 1fr;
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: min(78vw, 320px);
+      gap: 10px;
+      margin-inline: calc(var(--gutter) * -1);
+      padding: 2px var(--gutter) 8px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: none;
+    }
+    .sym::-webkit-scrollbar {
+      display: none;
+    }
+    .sym > li {
+      scroll-snap-align: start;
     }
   }
 </style>

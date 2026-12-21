@@ -7,6 +7,7 @@ import Process from '../components/Process.astro';
 import FAQ from '../components/FAQ.astro';
 import CTA from '../components/CTA.astro';
 import Icon from '../components/Icon.astro';
+import Schematic from '../components/Schematic.astro';
 import { SITE } from '../config';
 import { homeFaqs } from '../data/studio';
 import { clientWork } from '../data/examples';
@@ -38,9 +39,15 @@ const jsonLd = [
 <Base title={SITE.title} description={SITE.description} jsonLd={jsonLd}>
   <!-- Hero -->
   <section class="hero container" aria-labelledby="hero-title">
+    <div class="hero-board" aria-hidden="true"><Schematic seed={5} wires={7} showTags={false} /></div>
     <p class="label"><b>AranTech</b> AI automation for small businesses</p>
     <div class="hero-grid">
       <h1 id="hero-title">Let software do the busywork.</h1>
+      <a class="hero-chip glass" href="#demo" data-liquid data-bezel="14">
+        <i class="hc-dot" aria-hidden="true"></i>
+        <span class="hc-main"><b>Order SO-8792</b> typed up in 21 ms</span>
+        <span class="hc-sub mono">Waiting for your OK · try it below</span>
+      </a>
       <div class="hero-side">
         <p class="lede">
           We build simple tools that take repetitive work off your plate: typing up orders, chasing follow-ups,
@@ -158,7 +165,13 @@ const jsonLd = [
 
 <style>
   .hero {
+    position: relative;
+    isolation: isolate;
     padding-top: clamp(128px, 15vw, 180px);
+  }
+  .hero-board,
+  .hero-chip {
+    display: none;
   }
   .hero .label b {
     margin-right: 4px;
@@ -199,6 +212,85 @@ const jsonLd = [
     }
   }
 
+  /* Phones: the drawing board behind the headline, and a live order from the demo. */
+  @media (max-width: 760px) {
+    .hero {
+      padding-top: 112px;
+    }
+    .hero-board {
+      display: block;
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: -1;
+      height: 430px;
+      -webkit-mask-image: linear-gradient(#000 55%, transparent);
+      mask-image: linear-gradient(#000 55%, transparent);
+    }
+    .hero .label b {
+      display: none;
+    }
+    .hero-grid {
+      gap: 22px;
+      margin-top: 22px;
+    }
+    h1 {
+      font-size: clamp(2.75rem, 12.8vw, 4.4rem);
+      line-height: 0.92;
+      max-width: none;
+    }
+    .hero-chip {
+      --g-tint: 250 249 246;
+      --g-alpha: 0.82;
+      --g-blur: 6px;
+      --g-radius: 16px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 2px 12px;
+      justify-self: end;
+      width: min(100%, 310px);
+      margin-top: -4px;
+      padding: 12px 16px;
+      text-decoration: none;
+    }
+    .hc-dot {
+      grid-row: 1 / span 2;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--signal);
+      box-shadow: 0 0 0 4px rgb(232 72 28 / 0.16);
+    }
+    .hc-main {
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+    .hc-main b {
+      font-weight: 650;
+    }
+    .hc-sub {
+      font-size: 0.74rem;
+      color: var(--ink-3);
+    }
+    .hero-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+    .hero-actions .btn {
+      justify-content: center;
+    }
+  }
+  @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+    .hc-dot {
+      animation: hc-pulse 2.4s ease-in-out infinite;
+    }
+    @keyframes hc-pulse {
+      50% {
+        box-shadow: 0 0 0 7px rgb(232 72 28 / 0.08);
+      }
+    }
+  }
+
   .demo {
     padding-top: clamp(56px, 7vw, 96px);
     scroll-margin-top: 90px;
@@ -229,8 +321,10 @@ const jsonLd = [
     font-size: var(--step-4);
     max-width: 10ch;
   }
-  .sym-sec :global(.sym) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (min-width: 601px) {
+    .sym-sec :global(.sym) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   @media (max-width: 960px) {
     .sym-sec {
@@ -238,11 +332,6 @@ const jsonLd = [
     }
     .sym-head {
       position: static;
-    }
-  }
-  @media (max-width: 600px) {
-    .sym-sec :global(.sym) {
-      grid-template-columns: 1fr;
     }
   }
   .shipped {

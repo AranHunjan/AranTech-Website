@@ -451,6 +451,21 @@ const first = processOrder(samples[0].text);
     .desk-grid {
       grid-template-columns: 1fr;
     }
+    /* the catalogue becomes one row you can swipe */
+    .cat ul {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(to right, #000 82%, transparent);
+      mask-image: linear-gradient(to right, #000 82%, transparent);
+      padding-right: 32px;
+    }
+    .cat ul::-webkit-scrollbar {
+      display: none;
+    }
+    .cat li {
+      flex: none;
+    }
     .desk-cap {
       grid-template-columns: 1fr;
     }

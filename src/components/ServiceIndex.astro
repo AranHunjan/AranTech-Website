@@ -135,4 +135,14 @@ const H = headingLevel;
       grid-column: 2;
     }
   }
+  @media (max-width: 600px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .outcome,
+    .links {
+      grid-column: 1;
+    }
+  }
 </style>
