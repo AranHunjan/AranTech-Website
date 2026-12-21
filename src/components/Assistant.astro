@@ -14,7 +14,7 @@ const starters = [
 ];
 ---
 <div class="ast" data-assistant hidden>
-  <button class="ast-launch glass" type="button" data-ast-open aria-expanded="false" aria-controls="ast-panel">
+  <button class="ast-launch glass" type="button" data-ast-open aria-expanded="false" aria-controls="ast-panel" aria-label="Ask about your business">
     <Logo size={26} />
     <span class="ast-launch-text">Ask about your business</span>
     <i class="ast-dot" aria-hidden="true"></i>
@@ -89,6 +89,9 @@ const starters = [
     justify-items: end;
     gap: 12px;
     pointer-events: none;
+  }
+  .ast[hidden] {
+    display: none;
   }
   .ast > * {
     pointer-events: auto;
