@@ -6,9 +6,10 @@
  * Needs Playwright with Chromium available (npx playwright install chromium).
  * Re-run after changing service or industry names or headlines.
  * ONLY=industry- node scripts/generate-og.mjs   regenerates just those images.
+ * ONLY=icons node scripts/generate-og.mjs        regenerates just the favicons and app icons.
  */
 import { chromium } from 'playwright';
-import { readFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -110,7 +111,7 @@ const jobs = [
     title: ind.headline,
     seed: 60 + i * 5,
   })),
-].filter((job) => !process.env.ONLY || job.file.startsWith(process.env.ONLY));
+].filter((job) => !process.env.ONLY || (process.env.ONLY !== 'icons' && job.file.startsWith(process.env.ONLY)));
 
 mkdirSync(join(root, 'public/og'), { recursive: true });
 const browser = await chromium.launch();
@@ -122,13 +123,49 @@ for (const job of jobs) {
   console.log('og/', job.file);
 }
 
-// PNG icons from the SVG mark (skipped when ONLY is set)
-for (const [size, name] of process.env.ONLY ? [] : [[32, 'favicon-32.png'], [180, 'apple-touch-icon.png'], [512, 'icon-512.png']]) {
+// PNG icons and favicon.ico from the SVG mark.
+// ONLY=icons regenerates just these; any other ONLY value skips them.
+const iconJobs = [
+  [16, 'favicon-16.png', false],
+  [32, 'favicon-32.png', true],
+  [48, 'favicon-48.png', false],
+  [96, 'favicon-96.png', true],
+  [180, 'apple-touch-icon.png', true],
+  [192, 'icon-192.png', true],
+  [512, 'icon-512.png', true],
+];
+const icoParts = [];
+for (const [size, name, keep] of process.env.ONLY && process.env.ONLY !== 'icons' ? [] : iconJobs) {
+  const solid = name === 'apple-touch-icon.png';
   const icon = await browser.newPage({ viewport: { width: size, height: size } });
-  const pad = name === 'apple-touch-icon.png' ? 0 : 0;
-  await icon.setContent(`<html><body style="margin:0;background:${name === 'apple-touch-icon.png' ? '#0d0e10' : 'transparent'}">${logo.replace('<svg ', `<svg width="${size - pad * 2}" height="${size - pad * 2}" style="display:block;margin:${pad}px" `)}</body></html>`);
-  await icon.screenshot({ path: join(root, 'public', name), omitBackground: name !== 'apple-touch-icon.png' });
+  await icon.setContent(`<html><body style="margin:0;background:${solid ? '#0d0e10' : 'transparent'}">${logo.replace('<svg ', `<svg width="${size}" height="${size}" style="display:block" `)}</body></html>`);
+  const png = await icon.screenshot({ omitBackground: !solid });
   await icon.close();
-  console.log(name);
+  if (size <= 48) icoParts.push({ size, png });
+  if (keep) {
+    writeFileSync(join(root, 'public', name), png);
+    console.log(name);
+  }
+}
+
+// favicon.ico holding 16, 32 and 48px PNGs (the ICO format allows PNG entries)
+if (icoParts.length) {
+  const head = Buffer.alloc(6 + 16 * icoParts.length);
+  head.writeUInt16LE(0, 0);
+  head.writeUInt16LE(1, 2); // icon
+  head.writeUInt16LE(icoParts.length, 4);
+  let offset = head.length;
+  icoParts.forEach(({ size, png }, i) => {
+    const o = 6 + i * 16;
+    head.writeUInt8(size, o);
+    head.writeUInt8(size, o + 1);
+    head.writeUInt16LE(1, o + 4); // colour planes
+    head.writeUInt16LE(32, o + 6); // bits per pixel
+    head.writeUInt32LE(png.length, o + 8);
+    head.writeUInt32LE(offset, o + 12);
+    offset += png.length;
+  });
+  writeFileSync(join(root, 'public', 'favicon.ico'), Buffer.concat([head, ...icoParts.map((p) => p.png)]));
+  console.log('favicon.ico');
 }
 await browser.close();

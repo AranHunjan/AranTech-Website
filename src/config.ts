@@ -8,7 +8,7 @@
 export const SITE = {
   name: 'AranTech',
   url: 'https://arantech.ca',
-  email: 'aran@arantech.ca',
+  email: 'info@arantech.ca',
   title: 'AranTech: AI Automation for Small Businesses in Canada',
   description:
     'AI automation for small businesses in Canada. We take repetitive work off your plate with automation, AI agents, CRMs, business systems, websites and AI video.',

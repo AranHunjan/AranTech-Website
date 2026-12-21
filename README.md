@@ -8,7 +8,7 @@ Built with [Astro](https://astro.build) as a fully static site. No UI framework,
 
 ## Site settings
 
-The site is configured for `https://arantech.ca` and `aran@arantech.ca`. To change them, edit `src/config.ts`:
+The site is configured for `https://arantech.ca` and `info@arantech.ca`. To change them, edit `src/config.ts`:
 
 | Setting | What it does |
 | --- | --- |
