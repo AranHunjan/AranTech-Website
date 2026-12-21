@@ -1,0 +1,481 @@
+---
+import Base from '../../layouts/Base.astro';
+import Schematic from '../../components/Schematic.astro';
+import CTA from '../../components/CTA.astro';
+import FAQ from '../../components/FAQ.astro';
+import Icon from '../../components/Icon.astro';
+import { industries, type Industry } from '../../data/industries';
+import { serviceBySlug } from '../../data/services';
+import { exampleBySlug } from '../../data/examples';
+import { SITE } from '../../config';
+
+export function getStaticPaths() {
+  return industries.map((industry) => ({ params: { slug: industry.slug }, props: { industry } }));
+}
+
+const { industry } = Astro.props as { industry: Industry };
+const others = industries.filter((i) => i.slug !== industry.slug);
+const work = industry.examples.map((slug) => exampleBySlug(slug)!).filter(Boolean);
+const site = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
+const url = `${site}/industries/${industry.slug}/`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: industry.headline,
+    description: industry.seoDescription,
+    url,
+    provider: { '@id': `${site}/#organization` },
+    areaServed: { '@type': 'Country', name: 'Canada' },
+    audience: { '@type': 'BusinessAudience', name: industry.name },
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: `What we build for ${industry.name.toLowerCase()}`,
+      itemListElement: industry.builds.map((b) => ({
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: b.title, description: b.body },
+      })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: industry.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+      { '@type': 'ListItem', position: 2, name: 'Industries', item: `${site}/industries/` },
+      { '@type': 'ListItem', position: 3, name: industry.name, item: url },
+    ],
+  },
+];
+---
+<Base title={industry.seoTitle} description={industry.seoDescription} image={`/og/industry-${industry.slug}.jpg`} imageAlt={industry.headline} jsonLd={jsonLd}>
+  <article>
+    <header class="i-hero container">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <ol role="list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/industries/">Industries</a></li>
+          <li><span aria-current="page">{industry.short}</span></li>
+        </ol>
+      </nav>
+      <p class="label"><b>For {industry.name.toLowerCase()}</b></p>
+      <h1>{industry.headline}</h1>
+      <p class="lede">{industry.lede}</p>
+    </header>
+
+    <div class="container chunks">
+      <section class="chunk" aria-labelledby="c-hours">
+        <h2 id="c-hours" class="ck mono">Where the hours go</h2>
+        <ul class="ticks" role="list">
+          {industry.timeSinks.map((s) => <li><span class="tk" aria-hidden="true"></span>{s}</li>)}
+        </ul>
+      </section>
+
+      <section class="chunk charge" aria-labelledby="c-charge">
+        <h2 id="c-charge" class="ck mono">A person stays in charge</h2>
+        <p>{industry.inCharge}</p>
+      </section>
+
+      <section class="chunk wide" aria-labelledby="c-build">
+        <h2 id="c-build" class="ck mono">What we’d set up for you</h2>
+        <ul class="builds" role="list">
+          {industry.builds.map((b, i) => {
+            const s = serviceBySlug(b.service)!;
+            return (
+              <li>
+                <span class="b-ix mono">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{b.title}</h3>
+                <p>{b.body}</p>
+                <a class="b-link" href={`/services/${s.slug}/`}>{s.plain} <Icon name="arrow" /></a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section class="chunk wide" aria-labelledby="c-day">
+        <h2 id="c-day" class="ck mono">What it looks like day to day</h2>
+        <div class="ba">
+          <div class="b">
+            <span class="ba-k mono">Before</span>
+            <p>{industry.before}</p>
+          </div>
+          <div class="a">
+            <Schematic seed={industry.slug.length * 5} wires={5} animate={false} showTags={false} />
+            <div class="a-pane glass" data-liquid data-bezel="16">
+              <span class="ba-k mono">After</span>
+              <p>{industry.after}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="chunk" aria-labelledby="c-tools">
+        <h2 id="c-tools" class="ck mono">Fits around what you already use</h2>
+        <ul class="tools" role="list">
+          {industry.tools.map((t) => <li class="mono">{t}</li>)}
+        </ul>
+        <p class="note">Most of the time we connect to your current software instead of replacing it.</p>
+      </section>
+
+      <section class="chunk" aria-labelledby="c-work">
+        <h2 id="c-work" class="ck mono">Related work</h2>
+        <ul class="work" role="list">
+          {work.map((e) => (
+            <li>
+              <a href={`/examples/#${e.slug}`}>
+                <span class="w-k mono">{e.kind === 'client' ? 'Client project' : 'Worked example'} · {e.sector}</span>
+                <span class="w-t">{e.title}</span>
+                <Icon name="arrow-up-right" />
+              </a>
+            </li>
+          ))}
+        </ul>
+        {work.some((e) => e.kind === 'concept') && (
+          <p class="note">Worked examples show how we’d approach a typical business. They aren’t client projects.</p>
+        )}
+      </section>
+    </div>
+  </article>
+
+  <section class="container faq" aria-labelledby="faq-title">
+    <p class="label"><b>Questions</b></p>
+    <h2 id="faq-title">What {industry.short.toLowerCase()} usually ask.</h2>
+    <FAQ items={industry.faqs} />
+  </section>
+
+  <nav class="container more" aria-labelledby="more-title">
+    <p class="label"><b id="more-title">Other industries</b></p>
+    <ul role="list">
+      {others.map((i) => (
+        <li>
+          <a href={`/industries/${i.slug}/`}>
+            <span>{i.name}</span>
+            <Icon name="arrow-up-right" />
+          </a>
+        </li>
+      ))}
+      <li>
+        <a href="/start/" class="dark">
+          <span>Not in the list? Start here</span>
+          <Icon name="arrow-up-right" />
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <CTA
+    title="Tell us how your week goes."
+    body="A free 30-minute call about your business. We’ll tell you honestly what would help, and what wouldn’t."
+  />
+</Base>
+
+<style>
+  .i-hero {
+    padding-top: clamp(130px, 15vw, 190px);
+    padding-bottom: clamp(40px, 5vw, 64px);
+  }
+  .crumbs ol {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.76rem;
+    color: var(--ink-3);
+    margin-bottom: 28px;
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 8px;
+    color: var(--ink-4);
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  h1 {
+    margin-top: 26px;
+    font-size: var(--step-5);
+    letter-spacing: -0.048em;
+    line-height: 0.98;
+    max-width: 18ch;
+  }
+  .lede {
+    margin-top: 28px;
+    max-width: 40ch;
+    font-size: var(--step-2);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--ink-2);
+  }
+
+  .chunks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding-bottom: clamp(56px, 7vw, 96px);
+  }
+  .chunk {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    padding: clamp(22px, 3vw, 34px);
+    border-radius: var(--radius-m);
+    background: rgb(255 255 255 / 0.55);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .chunk.wide {
+    grid-column: 1 / -1;
+  }
+  .ck {
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--ink-3);
+  }
+  .note {
+    font-size: 0.9rem;
+    color: var(--ink-3);
+  }
+
+  .ticks {
+    list-style: none;
+    display: grid;
+    gap: 12px;
+  }
+  .ticks li {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 10px;
+    align-items: start;
+    line-height: 1.45;
+  }
+  .tk {
+    width: 9px;
+    height: 9px;
+    margin: 7px 0 0 6px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--ink-3);
+  }
+
+  .charge {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: none;
+  }
+  .charge .ck {
+    color: rgb(243 241 236 / 0.6);
+  }
+  .charge p {
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  .builds {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .builds li {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ink);
+  }
+  .b-ix {
+    font-size: 0.76rem;
+    color: var(--signal-ink);
+  }
+  .builds h3 {
+    font-size: 1.2rem;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+  .builds p {
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .b-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    justify-self: start;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .b-link :global(svg) {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ba {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .b,
+  .a {
+    position: relative;
+    border-radius: 16px;
+    min-height: 200px;
+  }
+  .b {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 22px;
+    background: var(--paper-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .a {
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+  }
+  .a-pane {
+    --g-tint: 247 246 242;
+    --g-alpha: 0.78;
+    --g-blur: 5px;
+    --g-radius: 14px;
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    padding: 18px;
+  }
+  .ba-k {
+    font-size: 0.76rem;
+    color: var(--ink-3);
+  }
+  .a .ba-k {
+    color: var(--signal-ink);
+  }
+  .ba p {
+    line-height: 1.5;
+  }
+
+  .tools {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tools li {
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    font-size: 0.8rem;
+  }
+
+  .work {
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+  .work a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 14px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--line);
+    text-decoration: none;
+    transition: transform 0.5s var(--ease);
+  }
+  .work a:hover {
+    transform: translateY(-2px);
+  }
+  .w-k {
+    grid-column: 1;
+    font-size: 0.76rem;
+    color: var(--ink-3);
+  }
+  .w-t {
+    grid-column: 1;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .work :global(svg) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    width: 16px;
+    height: 16px;
+  }
+
+  .faq {
+    padding-bottom: clamp(56px, 7vw, 96px);
+  }
+  .faq h2 {
+    margin: 18px 0 28px;
+    font-size: var(--step-3);
+    letter-spacing: -0.035em;
+  }
+
+  .more {
+    padding-bottom: var(--section);
+  }
+  .more ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .more a {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 16px;
+    min-height: 96px;
+    padding: 18px;
+    border-radius: var(--radius-m);
+    background: rgb(255 255 255 / 0.5);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-weight: 600;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-decoration: none;
+    transition:
+      background-color 0.3s,
+      transform 0.5s var(--ease);
+  }
+  .more a:hover {
+    background: #fff;
+    transform: translateY(-3px);
+  }
+  .more a.dark {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .more a :global(svg) {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (max-width: 860px) {
+    .chunks,
+    .ba,
+    .builds {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

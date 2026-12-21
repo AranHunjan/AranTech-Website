@@ -4,6 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import CTA from '../components/CTA.astro';
 import Icon from '../components/Icon.astro';
 import { guides, symptoms } from '../data/guides';
+import { industries } from '../data/industries';
 import { serviceBySlug } from '../data/services';
 import { SITE } from '../config';
 
@@ -49,6 +50,12 @@ const jsonLd = [
       ))}
     </div>
     <p class="pick-status" aria-live="polite" data-status></p>
+    <nav class="by-ind" aria-labelledby="by-ind-title">
+      <p id="by-ind-title">Or start from your industry:</p>
+      <ul class="chips" role="list">
+        {industries.map((i) => <li><a class="chip" href={`/industries/${i.slug}/`}>{i.short}</a></li>)}
+      </ul>
+    </nav>
   </section>
 
   <section class="container guides-sec" aria-labelledby="guides-title">
@@ -91,6 +98,22 @@ const jsonLd = [
 </Base>
 
 <style>
+  .by-ind {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-top: 22px;
+    color: var(--ink-3);
+  }
+  .by-ind .chip {
+    text-decoration: none;
+    background: rgb(255 255 255 / 0.6);
+  }
+  .by-ind .chip:hover {
+    background: #fff;
+    color: var(--ink);
+  }
   .picker {
     display: grid;
     gap: 16px;

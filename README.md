@@ -35,16 +35,18 @@ Nearly all copy lives in plain TypeScript data files:
 - `src/data/services.ts`: the five core services (each gets its own page under `/services/<slug>/`) and the "everything else" capabilities grid. Each service has a plain name (`plain`), a short label (`chip`) and the industry name (`name`).
 - `src/data/examples.ts`: worked examples. These are **concept builds** and are labelled "Concept" everywhere. When you have client work you can publish, add it with `kind: 'client'` and the label changes automatically.
 - `src/data/studio.ts`: process steps, principles and homepage FAQs.
+- `src/data/industries.ts`: the industry pages (`/industries/<slug>/`): where the hours go, what we'd set up, before and after, tools, related work and FAQs. Only link builds to real services and examples that exist.
 - `src/data/guides.ts`: the plain-English guides (`/guides/<slug>/`) and the “sounds familiar” list used by the Start here page (`/start/`).
 
 ## SEO
 
-- One page per service, each with its own title, description, social image and FAQ.
+- One page per service and per industry, each with its own title, description, social image and FAQ. Titles use the words people search for ("AI automation", "AI agents", "AI chatbot", "Canada"), while the pages themselves lead with plain language.
+- `/llms.txt` gives AI search tools (ChatGPT, Perplexity, Claude and others) a plain summary of the site, built from the same data files.
 - JSON-LD structured data: `ProfessionalService` organisation, `WebSite`, `Service`, `FAQPage`, `BreadcrumbList`, `ItemList`.
 - `sitemap-index.xml` (via `@astrojs/sitemap`), `robots.txt`, canonical URLs, Open Graph and Twitter cards.
 - Self-hosted fonts, inlined CSS and almost no JavaScript. Lighthouse scores 97–99 for performance and 100 for accessibility, best practices and SEO.
 
-Social share images live in `public/og/`. After changing service names or headlines, regenerate them with:
+Social share images live in `public/og/`. After changing service or industry names or headlines, regenerate them with:
 
 ```bash
 node scripts/generate-og.mjs   # needs Playwright + Chromium

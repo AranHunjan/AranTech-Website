@@ -2,6 +2,7 @@
 import Logo from './Logo.astro';
 import { SITE } from '../config';
 import { services } from '../data/services';
+import { industries } from '../data/industries';
 
 const year = new Date().getFullYear();
 const socials = Object.entries(SITE.social).filter(([, url]) => Boolean(url));
@@ -21,6 +22,12 @@ const socialLabel: Record<string, string> = { linkedin: 'LinkedIn', instagram: '
           <ul role="list">
             {services.map((s) => <li><a href={`/services/${s.slug}/`}>{s.chip}</a></li>)}
             <li><a href="/services/#capabilities">Everything else</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="label no-rule">Industries</h2>
+          <ul role="list">
+            {industries.map((i) => <li><a href={`/industries/${i.slug}/`}>{i.short}</a></li>)}
           </ul>
         </div>
         <div>

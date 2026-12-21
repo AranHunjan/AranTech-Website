@@ -49,9 +49,9 @@ export const services: Service[] = [
       'Orders that arrive by email or text are entered for you, ready for QuickBooks or Xero. A person on your team approves each one before it goes into your books.',
     intro:
       'If a task follows the same steps every time, software can probably do it for you: reading an order, entering it, sending the confirmation, updating the report. We build that software, connect it to the tools you already use, and make sure a person approves anything that touches your money or your customers before it’s final.',
-    seoTitle: 'AI Process Automation for Small Businesses',
+    seoTitle: 'AI Automation and AI Agents for Small Businesses',
     seoDescription:
-      'We automate repetitive work like order entry, invoicing, follow-ups and reporting for small businesses, using the tools you already have, like QuickBooks, Xero and Shopify.',
+      'AI automation and AI agents for order entry, invoices, follow-ups and reports, connected to QuickBooks, Xero and Shopify. A person approves anything that touches money.',
     tags: ['Order entry', 'Invoices', 'Reminders', 'Reports'],
     signs: [
       'Someone retypes orders from emails or texts into another program.',
@@ -123,7 +123,7 @@ export const services: Service[] = [
       'Enquiries from your website, Google, social media and phone calls land in one list, and follow-ups go out on time, even when someone is away.',
     intro:
       'A CRM is a shared list of your customers that remembers every conversation and reminds you what to do next. We set one up around the way your team already works, bring in enquiries from everywhere automatically, and handle the reminders people forget.',
-    seoTitle: 'CRM Setup and Custom CRM Development for Small Businesses',
+    seoTitle: 'CRM Setup and Custom CRMs for Small Businesses',
     seoDescription:
       'CRM setup on HubSpot, Zoho and Salesforce, or a custom CRM built for you. Every enquiry in one place, automatic follow-ups and simple reports for small businesses.',
     tags: ['Every enquiry in one place', 'Follow-up reminders', 'Quotes', 'Simple reports'],
@@ -197,7 +197,7 @@ export const services: Service[] = [
       'Stock, purchasing and invoicing in one system, with numbers that match your bookkeeper’s books at month-end.',
     intro:
       'An ERP keeps the moving parts of your business in one place, so the warehouse, sales and accounts all see the same numbers. We set it up one piece at a time so nothing stops, and we keep the accounting software your bookkeeper already trusts.',
-    seoTitle: 'ERP Setup and Custom ERP for Small and Growing Businesses',
+    seoTitle: 'ERP for Small Businesses: Odoo, ERPNext or Custom',
     seoDescription:
       'ERP implementation on Odoo and ERPNext, or custom-built. Inventory, purchasing, orders and invoicing that sync with QuickBooks or Xero, with sales tax handled.',
     tags: ['Stock', 'Purchasing', 'Orders and invoices', 'QuickBooks and Xero sync'],
@@ -270,9 +270,9 @@ export const services: Service[] = [
       'A fast site that shows up in local searches, takes bookings or payments, and answers the questions your front desk hears all day.',
     intro:
       'Your website is often the first conversation a customer has with you. We design it from a blank page, make it fast on any phone, set it up so Google understands it, and can add an assistant that answers common questions using only your own information.',
-    seoTitle: 'Small Business Website Design with AI Assistants',
+    seoTitle: 'Small Business Websites with an AI Chatbot',
     seoDescription:
-      'Fast, search-friendly websites for small businesses, with online booking, payments, English and French pages, and an AI assistant that answers from your own content.',
+      'Fast websites for Canadian small businesses that show up on Google, with booking, payments, English and French pages, and an AI chatbot that knows your business.',
     tags: ['Custom design', 'Found on Google', 'Bookings and payments', 'English and French'],
     signs: [
       'It looks fine, but nobody finds it on Google.',
@@ -343,7 +343,7 @@ export const services: Service[] = [
       'A short video for every product you sell, in English and French and in the right shape for each platform, made from one spreadsheet.',
     intro:
       'Most businesses need far more video than they can film. We use AI tools to create scenes, voices and variations, keep your real products accurate, and edit everything together properly. A person checks every frame before you see it.',
-    seoTitle: 'AI Video Production for Small Businesses',
+    seoTitle: 'AI Video Production for Small Businesses in Canada',
     seoDescription:
       'Product videos, ads, explainers and training videos made with AI tools, with English and French voiceovers, in every format you need.',
     tags: ['Product videos', 'Ads', 'English and French', 'How-to videos'],

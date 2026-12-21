@@ -10,6 +10,7 @@ import Icon from '../components/Icon.astro';
 import { SITE } from '../config';
 import { homeFaqs } from '../data/studio';
 import { clientWork } from '../data/examples';
+import { industries } from '../data/industries';
 
 const site = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
 
@@ -37,7 +38,7 @@ const jsonLd = [
 <Base title={SITE.title} description={SITE.description} jsonLd={jsonLd}>
   <!-- Hero -->
   <section class="hero container" aria-labelledby="hero-title">
-    <p class="label"><b>AranTech</b> Software for small businesses</p>
+    <p class="label"><b>AranTech</b> AI automation for small businesses</p>
     <div class="hero-grid">
       <h1 id="hero-title">Let software do the busywork.</h1>
       <div class="hero-side">
@@ -124,6 +125,12 @@ const jsonLd = [
       We also connect apps, build dashboards, move old data and more.
       <a class="arrow-link" href="/services/#capabilities">See everything we do <Icon name="arrow-up-right" /></a>
     </p>
+    <nav class="for" aria-labelledby="for-title">
+      <p id="for-title" class="for-k">See what it looks like for</p>
+      <ul class="chips" role="list">
+        {industries.map((i) => <li><a class="chip" href={`/industries/${i.slug}/`}>{i.short}</a></li>)}
+      </ul>
+    </nav>
   </section>
 
   <!-- Process -->
@@ -308,6 +315,25 @@ const jsonLd = [
     .ship-links {
       justify-content: start;
     }
+  }
+  .for {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-top: 18px;
+  }
+  .for-k {
+    color: var(--ink-3);
+  }
+  .for .chip {
+    text-decoration: none;
+    background: rgb(255 255 255 / 0.6);
+    transition: background-color 0.3s;
+  }
+  .for .chip:hover {
+    background: #fff;
+    color: var(--ink);
   }
   .also {
     display: flex;

@@ -4,7 +4,8 @@
  *   node scripts/generate-og.mjs
  *
  * Needs Playwright with Chromium available (npx playwright install chromium).
- * Re-run after changing service names or headlines.
+ * Re-run after changing service or industry names or headlines.
+ * ONLY=industry- node scripts/generate-og.mjs   regenerates just those images.
  */
 import { chromium } from 'playwright';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -25,6 +26,15 @@ const services = src
     return { slug: get('slug'), index: get('index'), name: get('name'), headline: get('headline') };
   })
   .filter((s) => s.slug && s.index && s.headline);
+
+const industrySrc = readFileSync(join(root, 'src/data/industries.ts'), 'utf8');
+const industries = industrySrc
+  .split(/\n  \{\n/)
+  .map((block) => {
+    const get = (k) => block.match(new RegExp(`(?:^|\\n)\\s*${k}: '([^']+)'`))?.[1];
+    return { slug: get('slug'), short: get('short'), headline: get('headline') };
+  })
+  .filter((s) => s.slug && s.short && s.headline);
 
 const logo = readFileSync(join(root, 'public/favicon.svg'), 'utf8');
 
@@ -94,7 +104,13 @@ const jobs = [
     title: s.headline,
     seed: 20 + i * 7,
   })),
-];
+  ...industries.map((ind, i) => ({
+    file: `industry-${ind.slug}`,
+    kicker: ind.short,
+    title: ind.headline,
+    seed: 60 + i * 5,
+  })),
+].filter((job) => !process.env.ONLY || job.file.startsWith(process.env.ONLY));
 
 mkdirSync(join(root, 'public/og'), { recursive: true });
 const browser = await chromium.launch();
@@ -106,8 +122,8 @@ for (const job of jobs) {
   console.log('og/', job.file);
 }
 
-// PNG icons from the SVG mark
-for (const [size, name] of [[32, 'favicon-32.png'], [180, 'apple-touch-icon.png'], [512, 'icon-512.png']]) {
+// PNG icons from the SVG mark (skipped when ONLY is set)
+for (const [size, name] of process.env.ONLY ? [] : [[32, 'favicon-32.png'], [180, 'apple-touch-icon.png'], [512, 'icon-512.png']]) {
   const icon = await browser.newPage({ viewport: { width: size, height: size } });
   const pad = name === 'apple-touch-icon.png' ? 0 : 0;
   await icon.setContent(`<html><body style="margin:0;background:${name === 'apple-touch-icon.png' ? '#0d0e10' : 'transparent'}">${logo.replace('<svg ', `<svg width="${size - pad * 2}" height="${size - pad * 2}" style="display:block;margin:${pad}px" `)}</body></html>`);

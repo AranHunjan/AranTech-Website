@@ -10,6 +10,7 @@ import { services, capabilities } from '../src/data/services';
 import { guides } from '../src/data/guides';
 import { process, principles, homeFaqs } from '../src/data/studio';
 import { clientWork, concepts } from '../src/data/examples';
+import { industries } from '../src/data/industries';
 
 const lines = (xs: string[]) => xs.map((x) => `- ${x}`).join('\n');
 
@@ -111,8 +112,12 @@ ${conceptText}
 Frequently asked questions
 ${lines(homeFaqs.map((f) => `${f.q} ${f.a}`))}
 
+Industry pages (what we'd set up in a business like theirs)
+${lines(industries.map((i) => `${i.name}: /industries/${i.slug}/`))}
+
 Useful pages
 - /start/ helps visitors who aren't sure what they need.
+- /industries/ lists the industry pages.
 - /services/ lists everything we do.
 - /examples/ shows client work and worked examples.
 - /contact/ to get in touch.

@@ -9,9 +9,9 @@ export const SITE = {
   name: 'AranTech',
   url: 'https://arantech.ca',
   email: 'aran@arantech.ca',
-  title: 'AranTech: Software That Does the Busywork for Small Businesses',
+  title: 'AranTech: AI Automation for Small Businesses in Canada',
   description:
-    'AranTech builds simple software for small businesses: automation for repetitive tasks, customer tracking (CRM), business systems (ERP), websites and AI video.',
+    'AI automation for small businesses in Canada. We take repetitive work off your plate with automation, AI agents, CRMs, business systems, websites and AI video.',
   locale: 'en_CA',
   social: {
     linkedin: '',
@@ -24,6 +24,7 @@ export const SITE = {
 export const NAV = [
   { label: 'Start here', href: '/start/' },
   { label: 'Services', href: '/services/' },
+  { label: 'Industries', href: '/industries/' },
   { label: 'Our work', href: '/examples/' },
   { label: 'About', href: '/about/' },
 ] as const;

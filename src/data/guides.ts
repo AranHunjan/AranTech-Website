@@ -55,7 +55,7 @@ export const guides: Guide[] = [
     ],
     effort:
       'Most first automations take a few weeks to build. Your part is showing us how the task is done today and checking the results.',
-    seoTitle: 'What Is Business Automation? Explained for Small Businesses',
+    seoTitle: 'What Is Business Automation? A Small Business Guide',
     seoDescription:
       'What business automation is, signs you need it, when you don’t, and what it looks like day to day for a small business.',
   },
@@ -163,7 +163,7 @@ export const guides: Guide[] = [
     ],
     effort:
       'Most small-business sites take three to five weeks. Your part is telling us about your customers and reviewing pages as we build them.',
-    seoTitle: 'Do I Need a New Website? A Checklist for Small Businesses',
+    seoTitle: 'Do I Need a New Website? A Small Business Checklist',
     seoDescription:
       'How to tell whether your small-business website needs a rebuild or just a tune-up, explained without jargon.',
   },
@@ -197,9 +197,43 @@ export const guides: Guide[] = [
     ],
     effort:
       'Once the style is agreed, new videos can be made in days instead of weeks. Your part is approving the script and the first cut.',
-    seoTitle: 'What Is AI Video, and Is It Any Good for a Small Business?',
+    seoTitle: 'Is AI Video Any Good for a Small Business?',
     seoDescription:
       'What AI video can and can’t do, when it’s a good fit for a small business, and what the process looks like.',
+  },
+  {
+    slug: 'what-is-an-ai-agent',
+    service: 'ai-process-automation',
+    question: 'What is an AI agent, and can a small business use one?',
+    answer:
+      'It’s software that reads a request, works out the steps and does them in your other programs, within limits you set.',
+    plain:
+      'A regular automation follows the same fixed steps every time. An AI agent handles a bit more variety: it reads an email written in everyday language, works out what’s being asked, looks things up and prepares the next step, like a reply, an order change or a booking. The useful kind for a small business is narrow: one job, clear limits, and a person approving anything that matters.',
+    signs: [
+      'Your team answers the same kinds of emails or messages all day.',
+      'Requests arrive in everyday language, not on a fixed form.',
+      'Someone looks things up in two or three programs before replying.',
+      'The steps are mostly the same, with a little judgment each time.',
+    ],
+    notYet: [
+      'A simple automation with fixed steps would do the job.',
+      'Every request needs real expertise or a careful decision.',
+      'You’d want it to make decisions about money with nobody checking. We don’t build that.',
+    ],
+    before:
+      'A customer emails to move a delivery. Someone finds the order, checks the delivery schedule, writes back and updates two systems.',
+    after:
+      'The agent reads the email, finds the order, checks the schedule and prepares the change and the reply. A person approves both with one click.',
+    words: [
+      { term: 'AI agent', meaning: 'Software that decides which steps to take to finish a task, using the tools you give it.' },
+      { term: 'Guardrails', meaning: 'The limits you set: what it can read, what it can change, and what always needs a person.' },
+      { term: 'Human in the loop', meaning: 'A person reviews and approves the agent’s work before it counts.' },
+    ],
+    effort:
+      'A focused agent for one job usually takes a few weeks, built as a small first project. Your part is showing us the requests it should handle and checking its work while we tune it.',
+    seoTitle: 'What Is an AI Agent? A Small Business Guide',
+    seoDescription:
+      'What AI agents are, what they can safely do for a small business, when a simple automation is better, and why a person should approve anything that matters.',
   },
 ];
 
@@ -211,7 +245,8 @@ export const symptoms: { id: string; text: string; guides: string[] }[] = [
   { id: 'stock', text: 'I’m never sure what’s in stock', guides: ['what-is-an-erp'] },
   { id: 'monthend', text: 'Month-end paperwork takes days', guides: ['what-is-an-erp', 'what-is-automation'] },
   { id: 'found', text: 'Customers can’t find us online', guides: ['do-i-need-a-new-website'] },
-  { id: 'questions', text: 'We answer the same questions all day', guides: ['do-i-need-a-new-website', 'what-is-automation'] },
+  { id: 'questions', text: 'We answer the same questions all day', guides: ['do-i-need-a-new-website', 'what-is-an-ai-agent'] },
+  { id: 'emails', text: 'Our inbox is full of requests that need looking up', guides: ['what-is-an-ai-agent', 'what-is-automation'] },
   { id: 'video', text: 'We need more video than we can film', guides: ['what-is-ai-video'] },
 ];
 

@@ -1,0 +1,151 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CTA from '../../components/CTA.astro';
+import Icon from '../../components/Icon.astro';
+import { industries } from '../../data/industries';
+import { SITE } from '../../config';
+
+const site = (Astro.site ?? new URL(SITE.url)).href.replace(/\/$/, '');
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'AI automation by industry',
+    itemListElement: industries.map((ind, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: ind.headline,
+      url: `${site}/industries/${ind.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+      { '@type': 'ListItem', position: 2, name: 'Industries', item: `${site}/industries/` },
+    ],
+  },
+];
+---
+<Base
+  title="AI Automation for Small Businesses, by Industry"
+  description="What AI automation, CRMs, business systems and websites look like for Canadian accounting firms, trades, restaurants, wholesalers, manufacturers, clinics and shops."
+  jsonLd={jsonLd}
+>
+  <PageHero
+    label="AI automation by industry"
+    title="What it looks like in a business like yours."
+    lede="The same kinds of busywork show up in very different businesses. Pick yours to see where the hours usually go, and what we’d set up."
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Industries' }]}
+  />
+
+  <section class="container grid-sec" aria-label="Industries">
+    <ul class="grid" role="list">
+      {industries.map((ind, i) => (
+        <li>
+          <a href={`/industries/${ind.slug}/`}>
+            <span class="ix mono">{String(i + 1).padStart(2, '0')}</span>
+            <h2>{ind.name}</h2>
+            <p>{ind.lede}</p>
+            <ul class="tags" role="list">
+              {ind.builds.map((b) => <li class="mono">{b.title}</li>)}
+            </ul>
+            <span class="go">See what we’d set up <Icon name="arrow" /></span>
+          </a>
+        </li>
+      ))}
+      <li class="other">
+        <a href="/start/">
+          <span class="ix mono">—</span>
+          <h2>Something else?</h2>
+          <p>Most businesses have the same few time sinks. Describe yours and we’ll point you to what fits.</p>
+          <span class="go">Start here <Icon name="arrow" /></span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <CTA />
+</Base>
+
+<style>
+  .grid-sec {
+    padding-bottom: var(--section);
+  }
+  .grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 14px;
+  }
+  .grid > li > a {
+    display: grid;
+    grid-template-rows: auto auto auto 1fr auto;
+    gap: 12px;
+    height: 100%;
+    padding: clamp(22px, 2.6vw, 30px);
+    border-radius: var(--radius-m);
+    background: rgb(255 255 255 / 0.55);
+    box-shadow: inset 0 0 0 1px var(--line);
+    text-decoration: none;
+    transition:
+      background-color 0.3s,
+      transform 0.5s var(--ease);
+  }
+  .grid > li > a:hover {
+    background: #fff;
+    transform: translateY(-3px);
+  }
+  .ix {
+    font-size: 0.76rem;
+    color: var(--signal-ink);
+  }
+  .grid h2 {
+    font-size: var(--step-2);
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+  }
+  .grid p {
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 6px;
+  }
+  .tags li {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: 0.76rem;
+  }
+  .go {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .go :global(svg) {
+    width: 14px;
+    height: 14px;
+  }
+  .grid > li.other > a {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: none;
+  }
+  .grid > li.other > a:hover {
+    background: var(--ink-2);
+  }
+  .other p {
+    color: rgb(243 241 236 / 0.72);
+  }
+</style>
