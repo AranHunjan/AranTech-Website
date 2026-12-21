@@ -1,0 +1,514 @@
+---
+/**
+ * Website assistant. Hidden until /api/chat reports that it's configured, so
+ * the site never shows a chat that can't answer.
+ */
+import Logo from './Logo.astro';
+
+const starters = [
+  'We retype orders into our accounting software',
+  'Customer enquiries get lost',
+  'Our website isn’t bringing in customers',
+  'I’m not sure what I need',
+];
+---
+<div class="ast" data-assistant hidden>
+  <button class="ast-launch glass" type="button" data-ast-open aria-expanded="false" aria-controls="ast-panel">
+    <Logo size={26} />
+    <span class="ast-launch-text">Ask about your business</span>
+    <i class="ast-dot" aria-hidden="true"></i>
+  </button>
+
+  <section id="ast-panel" class="ast-panel glass" role="dialog" aria-labelledby="ast-title" hidden data-ast-panel>
+    <header class="ast-head">
+      <Logo size={30} />
+      <div class="ast-id">
+        <h2 id="ast-title">AranTech assistant</h2>
+        <p class="mono">AI · a person reads every enquiry</p>
+      </div>
+      <button class="ast-icon" type="button" data-ast-reset aria-label="Start a new conversation" title="Start over">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2.5v3h3" /></svg>
+      </button>
+      <button class="ast-icon" type="button" data-ast-close aria-label="Close assistant" title="Close">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+      </button>
+    </header>
+
+    <ol class="ast-log" role="list" aria-live="polite" data-ast-log></ol>
+
+    <div class="ast-starters" data-ast-starters>
+      {starters.map((s) => <button type="button" class="ast-starter" data-starter={s}>{s}</button>)}
+    </div>
+
+    <form class="ast-form" data-ast-form>
+      <label class="visually-hidden" for="ast-input">Your message</label>
+      <textarea id="ast-input" rows="1" maxlength="2000" placeholder="Describe what’s taking up your time…" data-ast-input></textarea>
+      <button class="ast-send" type="submit" aria-label="Send" data-ast-send>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" /></svg>
+      </button>
+    </form>
+    <p class="ast-fine">Please don’t share passwords or card details. <a href="/privacy/">How chats are handled</a></p>
+  </section>
+</div>
+
+<style>
+  .ast {
+    position: fixed;
+    right: clamp(12px, 2vw, 24px);
+    bottom: clamp(12px, 2vw, 24px);
+    z-index: 60;
+    display: grid;
+    justify-items: end;
+    gap: 12px;
+    pointer-events: none;
+  }
+  .ast > * {
+    pointer-events: auto;
+  }
+  .ast-launch {
+    --g-tint: 250 249 246;
+    --g-alpha: 0.78;
+    --g-blur: 10px;
+    --g-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    padding: 0 18px 0 13px;
+    border: 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: transform 0.4s var(--ease-spring);
+  }
+  .ast-launch:hover {
+    transform: translateY(-2px);
+  }
+  .ast-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--signal);
+    box-shadow: 0 0 0 4px rgb(232 72 28 / 0.16);
+  }
+  .ast-launch[aria-expanded='true'] {
+    display: none;
+  }
+
+  .ast-panel {
+    --g-tint: 248 247 243;
+    --g-alpha: 0.9;
+    --g-blur: 14px;
+    --g-radius: 24px;
+    display: grid;
+    grid-template-rows: auto 1fr auto auto auto;
+    width: min(400px, calc(100vw - 24px));
+    height: min(620px, calc(100dvh - 110px));
+    overflow: hidden;
+  }
+  .ast-panel[hidden] {
+    display: none;
+  }
+  .ast-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 12px 12px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .ast-id {
+    flex: 1;
+    min-width: 0;
+  }
+  .ast-id h2 {
+    font-size: 1rem;
+    letter-spacing: -0.02em;
+  }
+  .ast-id p {
+    font-size: 0.72rem;
+    color: var(--ink-3);
+  }
+  .ast-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+  .ast-icon:hover {
+    background: rgb(13 14 16 / 0.06);
+  }
+  .ast-icon svg,
+  .ast-send svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ast-log {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .ast-log :global(li) {
+    max-width: 88%;
+    padding: 10px 13px;
+    border-radius: 16px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .ast-log :global(.bot) {
+    align-self: flex-start;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--line);
+    border-bottom-left-radius: 5px;
+  }
+  .ast-log :global(.me) {
+    align-self: flex-end;
+    background: var(--ink);
+    color: var(--paper);
+    border-bottom-right-radius: 5px;
+  }
+  .ast-log :global(.note) {
+    align-self: stretch;
+    max-width: none;
+    background: rgb(232 72 28 / 0.08);
+    color: var(--signal-ink);
+    font-size: 0.84rem;
+  }
+  .ast-log :global(.sent) {
+    align-self: stretch;
+    max-width: none;
+    background: rgb(22 163 74 / 0.1);
+    color: #0c5a32;
+    font-size: 0.84rem;
+  }
+  .ast-log :global(a) {
+    color: inherit;
+    font-weight: 600;
+  }
+  .ast-log :global(.typing) {
+    display: inline-flex;
+    gap: 5px;
+    padding: 14px;
+  }
+  .ast-log :global(.typing i) {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ink-4);
+    animation: ast-blink 1.2s infinite ease-in-out;
+  }
+  .ast-log :global(.typing i:nth-child(2)) {
+    animation-delay: 0.15s;
+  }
+  .ast-log :global(.typing i:nth-child(3)) {
+    animation-delay: 0.3s;
+  }
+  @keyframes ast-blink {
+    0%,
+    80%,
+    100% {
+      opacity: 0.25;
+      transform: translateY(0);
+    }
+    40% {
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+  }
+
+  .ast-starters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 16px 12px;
+  }
+  .ast-starters[hidden] {
+    display: none;
+  }
+  .ast-starter {
+    padding: 7px 11px;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.8);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    font-size: 0.82rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .ast-starter:hover {
+    background: #fff;
+  }
+
+  .ast-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin: 0 12px;
+    padding: 8px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+  .ast-form:focus-within {
+    box-shadow:
+      inset 0 0 0 1.5px var(--ink),
+      0 0 0 4px rgb(13 14 16 / 0.06);
+  }
+  .ast-form textarea {
+    flex: 1;
+    min-height: 24px;
+    max-height: 140px;
+    padding: 6px 6px;
+    border: 0;
+    background: transparent;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    resize: none;
+  }
+  .ast-form textarea:focus {
+    outline: none;
+  }
+  .ast-send {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    cursor: pointer;
+  }
+  .ast-send:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .ast-fine {
+    padding: 8px 16px 12px;
+    font-size: 0.74rem;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 560px) {
+    .ast-launch-text {
+      display: none;
+    }
+    .ast-launch {
+      width: 56px;
+      height: 56px;
+      padding: 0;
+      justify-content: center;
+    }
+    .ast-dot {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+    }
+    .ast {
+      right: 10px;
+      bottom: 10px;
+    }
+    .ast-panel {
+      width: calc(100vw - 20px);
+      height: min(640px, calc(100dvh - 20px));
+    }
+  }
+  @media print {
+    .ast {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { SITE } from '../config';
+
+  type Turn = { role: 'user' | 'assistant'; content: string };
+  type State = { messages: Turn[]; submitted: boolean; open: boolean };
+
+  const KEY = 'arantech-assistant';
+  const STATUS = 'arantech-assistant-ok';
+  const GREETING =
+    'Hi! What’s taking up too much of your time at work? Describe it in your own words, and I’ll tell you honestly whether it’s something we can help with.';
+
+  const root = document.querySelector<HTMLElement>('[data-assistant]');
+  if (root) {
+    const launch = root.querySelector<HTMLButtonElement>('[data-ast-open]')!;
+    const panel = root.querySelector<HTMLElement>('[data-ast-panel]')!;
+    const log = root.querySelector<HTMLOListElement>('[data-ast-log]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-ast-form]')!;
+    const input = root.querySelector<HTMLTextAreaElement>('[data-ast-input]')!;
+    const send = root.querySelector<HTMLButtonElement>('[data-ast-send]')!;
+    const starters = root.querySelector<HTMLElement>('[data-ast-starters]')!;
+    let busy = false;
+
+    const load = (): State => {
+      try {
+        const s = JSON.parse(sessionStorage.getItem(KEY) ?? '');
+        if (Array.isArray(s.messages)) return s;
+      } catch {}
+      return { messages: [{ role: 'assistant', content: GREETING }], submitted: false, open: false };
+    };
+    let state = load();
+    const save = () => sessionStorage.setItem(KEY, JSON.stringify(state));
+
+    const escape = (s: string) =>
+      s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+    // Only site paths and the studio's email become links; everything else stays text.
+    const linkify = (s: string) =>
+      escape(s)
+        .replace(
+          /(^|[\s(])(\/(?:[a-z0-9-]+\/)+(?:#[a-z0-9-]+)?)(?=[\s).,!?;:]|$)/gi,
+          (_, pre, path) => `${pre}<a href="${path}">${path}</a>`,
+        )
+        .replace(new RegExp(SITE.email.replace(/[.]/g, '\\.'), 'g'), `<a href="mailto:${SITE.email}">${SITE.email}</a>`)
+        .replace(/\*\*(.+?)\*\*/g, '$1');
+
+    const bubble = (cls: string, html: string) => {
+      const li = document.createElement('li');
+      li.className = cls;
+      li.innerHTML = html;
+      log.appendChild(li);
+      log.scrollTop = log.scrollHeight;
+      return li;
+    };
+    const render = () => {
+      log.innerHTML = '';
+      for (const m of state.messages) bubble(m.role === 'user' ? 'me' : 'bot', m.role === 'user' ? escape(m.content) : linkify(m.content));
+      if (state.submitted) bubble('sent', 'Your enquiry was sent to the team. They usually reply within one working day.');
+      starters.hidden = state.messages.some((m) => m.role === 'user');
+    };
+
+    const setOpen = (open: boolean) => {
+      state.open = open;
+      save();
+      panel.hidden = !open;
+      launch.setAttribute('aria-expanded', String(open));
+      if (open) {
+        render();
+        requestAnimationFrame(() => input.focus());
+      } else {
+        launch.focus();
+      }
+    };
+
+    const grow = () => {
+      input.style.height = 'auto';
+      input.style.height = `${Math.min(input.scrollHeight, 140)}px`;
+    };
+
+    async function ask(text: string) {
+      const content = text.trim();
+      if (!content || busy) return;
+      busy = true;
+      send.disabled = true;
+      state.messages.push({ role: 'user', content });
+      save();
+      render();
+      input.value = '';
+      grow();
+      const typing = bubble('bot typing', '<i></i><i></i><i></i>');
+      typing.setAttribute('aria-label', 'The assistant is typing');
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ messages: state.messages }),
+        });
+        const data = await res.json().catch(() => ({}));
+        typing.remove();
+        if (!res.ok || typeof data.reply !== 'string') {
+          bubble('note', escape(data.error ?? 'Something went wrong. Please try again, or email ') + (data.error ? '' : linkify(SITE.email) + '.'));
+          state.messages.pop(); // let them resend the same message
+          input.value = content;
+          grow();
+        } else {
+          state.messages.push({ role: 'assistant', content: data.reply });
+          if (data.submitted) state.submitted = true;
+          render();
+        }
+      } catch {
+        typing.remove();
+        bubble('note', `I couldn’t reach the server. Check your connection, or email ${linkify(SITE.email)}.`);
+        state.messages.pop();
+        input.value = content;
+        grow();
+      } finally {
+        save();
+        busy = false;
+        send.disabled = false;
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      ask(input.value);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        ask(input.value);
+      }
+    });
+    input.addEventListener('input', grow);
+    starters.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-starter]');
+      if (b) ask(b.dataset.starter ?? '');
+    });
+    launch.addEventListener('click', () => setOpen(true));
+    root.querySelector('[data-ast-close]')!.addEventListener('click', () => setOpen(false));
+    root.querySelector('[data-ast-reset]')!.addEventListener('click', () => {
+      state = { messages: [{ role: 'assistant', content: GREETING }], submitted: false, open: true };
+      save();
+      render();
+      input.focus();
+    });
+    panel.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    });
+    document.addEventListener('click', (e) => {
+      const opener = (e.target as HTMLElement).closest<HTMLElement>('[data-open-assistant]');
+      if (!opener || root.hidden) return;
+      e.preventDefault();
+      setOpen(true);
+    });
+
+    // Show the assistant only once the server confirms it's set up.
+    const enable = () => {
+      root.hidden = false;
+      document.documentElement.classList.add('has-assistant');
+      if (state.open) setOpen(true);
+    };
+    const cached = sessionStorage.getItem(STATUS);
+    if (cached === '1') enable();
+    else if (cached !== '0') {
+      const check = () =>
+        fetch('/api/chat', { method: 'GET' })
+          .then((r) => (r.ok ? r.json() : { ok: false }))
+          .then((d) => {
+            sessionStorage.setItem(STATUS, d.ok ? '1' : '0');
+            if (d.ok) enable();
+          })
+          .catch(() => {});
+      if ('requestIdleCallback' in window) requestIdleCallback(check, { timeout: 2500 });
+      else setTimeout(check, 1200);
+    }
+  }
+</script>

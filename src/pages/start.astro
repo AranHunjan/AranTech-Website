@@ -81,7 +81,10 @@ const jsonLd = [
         software would help, even if the answer is no.
       </p>
     </div>
-    <a class="btn btn-ink" href="/contact/?service=not-sure">Talk to a person <Icon name="arrow" /></a>
+    <div class="still-actions">
+      <a class="btn btn-ghost assistant-only" href="/contact/" data-open-assistant>Ask the assistant</a>
+      <a class="btn btn-ink" href="/contact/?service=not-sure">Talk to a person <Icon name="arrow" /></a>
+    </div>
   </section>
 
   <CTA />
@@ -249,6 +252,11 @@ const jsonLd = [
     margin-top: 14px;
     max-width: 56ch;
     color: var(--ink-2);
+  }
+  .still-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
   }
   @media (max-width: 760px) {
     .still {

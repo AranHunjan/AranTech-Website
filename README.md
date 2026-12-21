@@ -59,6 +59,25 @@ node scripts/generate-og.mjs   # needs Playwright + Chromium
 - **Liquid glass:** `.glass` is a clear, lightly frosted material. In Chromium-based browsers, `src/scripts/liquid-glass.ts` adds real edge refraction through an SVG displacement map, and it's most visible where glass sits over the wiring. It respects `prefers-reduced-transparency` and `prefers-reduced-motion`.
 - **Type:** Schibsted Grotesk (UI and headings) and IBM Plex Mono (labels and data).
 
+## Website assistant
+
+A chat assistant (bottom-right on every page) helps visitors work out whether AranTech can help, and with their permission emails their enquiry to you.
+
+- **Code:** `worker/` runs on Cloudflare at `/api/chat`. The assistant's instructions and knowledge are built from the site's own data files (`worker/knowledge.ts`), so editing services, guides or FAQs updates what it knows.
+- **Model:** Claude Opus 5.5 through the Anthropic API, with prompt caching and Anthropic's built-in refusal fallback turned on. Set `CLAUDE_MODEL` to `claude-haiku-5-5` for a much cheaper model.
+- **Safety:** it only uses the site's facts, never invents prices or results, asks before sending anything, and only sends to your inbox. Requests are size-limited and rate-limited.
+- **Hidden until configured:** the chat button only appears once the Worker has an API key.
+
+To switch it on, in Cloudflare go to **Workers & Pages → arantech-website → Settings → Variables and Secrets** and add:
+
+| Name | Type | Value |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | Secret | An API key from the Claude Console (console.anthropic.com) |
+| `LEAD_TO` | Text | The inbox that receives enquiries. It must be a **verified destination address** in Email Routing. |
+| `CLAUDE_MODEL` | Text | Optional, e.g. `claude-haiku-5-5` |
+
+Then redeploy. Set a monthly spend limit in the Claude Console.
+
 ## Deploying
 
 Any static host works: Cloudflare Pages, Netlify, Vercel or GitHub Pages.

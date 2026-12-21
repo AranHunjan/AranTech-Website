@@ -154,6 +154,13 @@ ol {
   top: 12px;
 }
 
+.assistant-only {
+  display: none !important;
+}
+.has-assistant .assistant-only {
+  display: inline-flex !important;
+}
+
 .visually-hidden {
   position: absolute !important;
   width: 1px;

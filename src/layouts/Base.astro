@@ -8,6 +8,7 @@ import sansWoff2 from '@fontsource-variable/schibsted-grotesk/files/schibsted-gr
 import SEO, { type Props as SEOProps } from '../components/SEO.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import Assistant from '../components/Assistant.astro';
 import { SITE } from '../config';
 import { services } from '../data/services';
 
@@ -74,6 +75,7 @@ const extra = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       <slot />
     </main>
     <Footer />
+    <Assistant />
     <script>
       import { initLiquidGlass, initSheen, initDraw } from '../scripts/liquid-glass';
       initDraw();
